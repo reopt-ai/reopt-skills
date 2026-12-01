@@ -760,6 +760,12 @@ Session replay needs client **0.5.0+**; client 0.8.0 / server 0.9.0 fix the
 | `data-event-catalog` | `@reopt-ai/data-cli` (read at run time, no `target`) | — | 2026-11-06 (src+npm+tarball; published 0.2.0 installed and every `event *` `--help` / `tools --json` read; 0.1.0 bundle diffed for v2 / `--with-types`; no remote push run) |
 | `data-sdk-review` | `@reopt-ai/data-sdk-client` | **0.2.0** | 2026-11-06 (src+npm+tarball+`tsc` against client 0.9.0 / server 0.10.0 — privacy, queue-bound, delivery-state and `searchParamsAllowList` names compiled) |
 
+### Workspace kit
+
+| Skill | Target | Min version | Last verified |
+|---|---|---|---|
+| `workspace-kit-connect` | `@reopt-ai/workspace-kit` / `kit-core` (source in `reopt-ai/reopt-enterprise`, not on npm; no `target`) + `@reopt-ai/workspace-sdk` | — | 2026-11-30 (src: reopt-enterprise `d4b5cad` — `.env.example`, `docs/deployment.md`, `reopt-kit` commands, the JWKS route; workspace-sdk `0.1.0-rc.33` on `next`; console screens read from the `reopt` working tree. **The console's 앱 서버 연결 section, the 운영 도메인 input and the `signing_key_not_configured` 404 body are not released yet** — do not publish this skill before they are) |
+
 ### Design / UI packages
 
 | Skill | Target | Min version | Last verified |

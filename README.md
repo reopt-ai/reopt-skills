@@ -65,6 +65,14 @@ For consumer projects that send browser and server analytics to reopt Data. Inte
 | [`data-event-catalog`](./skills/data-event-catalog/) | Manage event/property specifications, catalogue and lock files, drift/conflicts, server synchronization, and generated types. Independent of SDK installation. |
 | [`data-sdk-review`](./skills/data-sdk-review/) | Read-only audit of package versions, credential boundaries, Next.js proxy/bootstrap, identity, consent, delivery, error tracking, and devtool exposure. |
 
+### Workspace kit
+
+For company sites built on `@reopt-ai/workspace-kit` — a copy of [`reopt-ai/reopt-enterprise`](https://github.com/reopt-ai/reopt-enterprise)'s `apps/starter`. The kit carries its own docs; this skill covers what happens **outside** the project.
+
+| Skill | What it covers |
+| --- | --- |
+| [`workspace-kit-connect`](./skills/workspace-kit-connect/) | Take a site from dev mode to a real Reopt workspace: the workspace-app installation in the platform console (one production-domain input), the copyable settings block, the app's key, what each answer of the public-key address means, and the console's three connection states. |
+
 ### Package install / upgrade
 
 For consumer projects that use the `@reopt-ai/opt-*` component packages.
@@ -91,6 +99,7 @@ Two axes decide which skill applies:
 | Diff / sync / pull / migrate the EAV schema | `reopt-eav` |
 | Add `@reopt-ai/brandapp-sdk` to a Next.js app for the first time | `brandapp-sdk-install` |
 | Audit an existing app's SDK usage for anti-patterns | `brandapp-sdk-review` |
+| Connect a workspace-kit site to a real Reopt workspace, or find why it cannot sign in | `workspace-kit-connect` |
 | Add reopt Data analytics to a consumer app | `data-sdk-install` |
 | Design and implement the product event layer after transport setup | `data-sdk-integration` |
 | Manage reopt Data event catalogue specifications and synchronization | `data-event-catalog` |

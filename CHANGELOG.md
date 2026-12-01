@@ -13,6 +13,8 @@ Each release is tagged `vX.Y.Z` in git; consumers can pin to a tag via the
 
 ### Added
 
+- Add `workspace-kit-connect` for sites built on `@reopt-ai/workspace-kit` (the `reopt-ai/reopt-enterprise` template): creating the workspace-app installation in the platform console, copying its identifiers, generating and storing the app's key, reading each answer of `/.well-known/reopt-client-jwks.json` (including the kit's `signing_key_not_configured` 404 body), and the console's three connection states (public key → machine token → staff sign-in). It states who does each step — the owner's console actions are never automated — and routes to the kit's `docs/deployment.md` and the workspace-sdk docs. No `target`: the kits are not on npm.
+
 - Add `data-event-catalog` for consumer-owned event/property specifications, catalogue synchronization, conflict recovery, and type generation. Route install/integration guidance and review remediation to the dedicated skill. The skill states the data-cli boundary (published `0.1.0` reads v1 files only; v2 files, `--with-types`, `--strict-properties` / `--strict-observed`, `--include-discovered` and partial-write recovery need `0.2.0`), names the two property scopes, and ships `metadata.json` / `README.md` like every other skill.
 
 ### Changed

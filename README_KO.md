@@ -66,6 +66,14 @@ npx skills add reopt-ai/reopt-skills/reopt-eav
 | [`data-event-catalog`](./skills/data-event-catalog/) | 이벤트·속성 명세, 카탈로그·lock 파일, 서버 동기화, drift·충돌 복구, 생성 타입을 관리합니다. SDK 설치와 독립적으로 동작합니다. |
 | [`data-sdk-review`](./skills/data-sdk-review/) | package version, credential boundary, Next.js proxy/bootstrap, identity, consent, delivery, devtool 노출을 읽기 전용으로 감사합니다. |
 
+### 워크스페이스 키트
+
+`@reopt-ai/workspace-kit` 위의 회사 사이트용 — [`reopt-ai/reopt-enterprise`](https://github.com/reopt-ai/reopt-enterprise)의 `apps/starter` 사본. 키트는 자기 문서를 갖고 있고, 이 스킬은 프로젝트 **밖**에서 일어나는 일을 다룹니다.
+
+| 스킬 | 다루는 내용 |
+| --- | --- |
+| [`workspace-kit-connect`](./skills/workspace-kit-connect/) | 개발 모드로 돌던 사이트를 실제 리옵트 워크스페이스에 연결합니다 — 플랫폼 콘솔의 워크스페이스 앱 연동(운영 도메인 한 번 입력), 복사해 넣는 설정값 블록, 앱의 서명 키, 공개키 주소의 응답별 의미, 콘솔의 연결 상태 세 칸. |
+
 ### 패키지 설치 / 업그레이드
 
 `@reopt-ai/opt-*` 컴포넌트 패키지를 사용하는 컨슈머 프로젝트용.
