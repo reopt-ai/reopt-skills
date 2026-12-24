@@ -2,6 +2,8 @@
 
 Set up the public npm package `@reopt-ai/brandapp-sdk` in a customer-facing app. Check the installed release before choosing credentials or following an example.
 
+Use `--check` or `--dry-run` to preview peer, setup and rules changes without writing files or contacting services. For an existing implementation audit use `brandapp-sdk-review`.
+
 ## Use When
 
 - a project is adopting `@reopt-ai/brandapp-sdk` for the first time

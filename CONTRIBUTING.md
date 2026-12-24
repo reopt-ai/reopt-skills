@@ -32,9 +32,9 @@ explanations.
 - **Marker convention**: every `*-install` / `*-review` skill must embed
   a literal `<!-- BEGIN:reopt/<pkg>-agent-rules -->` marker reference in
   SKILL.md. The validator enforces this.
-- Ship a fallback `skills/<name>/agent-rules.md` until the target module
-  publishes its own `dist/agent-rules.md`. Drop the fallback once the
-  module ships it.
+- Keep `skills/<name>/agent-rules.md` for each marker owner while any
+  supported package version lacks the rules file. Make shared fallbacks
+  byte-identical. Inspection and preview modes must leave files unchanged.
 - Did you push module-side `dist/docs/` and `dist/agent-rules.md` first?
   v2 skills route to those — the skill PR should land after the module
   PR (or together, in a coordinated bump).
@@ -52,11 +52,15 @@ explanations.
 ## Development workflow
 
 ```bash
-pnpm install       # Install dev tooling (minimal)
+pnpm install --frozen-lockfile  # Node 24
 pnpm validate      # Validate skill structure + frontmatter
+pnpm verify        # Also test fixtures, public docs and package compatibility
 ```
 
-Validation checks:
+See [TESTING.md](./TESTING.md) for release checks, consumer trials and blind routing.
+
+Validation covers the following requirements.
+
 - Every skill directory has a `SKILL.md` with frontmatter `name` and
   `description`.
 - `name` matches the directory name.
@@ -81,7 +85,7 @@ Validation checks:
 - [ ] `pnpm validate` passes.
 - [ ] No Korean or other non-English prose slipped into skill content.
 - [ ] No internal hostnames or credentials introduced.
-- [ ] New skills include `SKILL.md`, `agent-rules.md`, `README.md`, and `metadata.json`.
+- [ ] New skills have index and compatibility rows, English and Korean request examples, and a fallback if they own a marker.
 - [ ] PR description explains motivation and testing approach.
 
 ## Reporting issues

@@ -1,24 +1,27 @@
 ---
 name: opt-deck-install
 description: |
-  Install or upgrade @reopt-ai/opt-deck in a React app. Wire the CanvasKit assets, DeckEditor or DeckViewer, optional opt-deck-pptx, chart and grid adapters, or diagnose a blank deck canvas. Use for opt-deck integration and migration.
+  Install or upgrade @reopt-ai/opt-deck in React. Configure CanvasKit assets, DeckEditor or DeckViewer, PowerPoint and chart adapters, or diagnose a blank deck canvas. Triggers include "opt-deck 설치", "리옵트 슬라이드 편집기 연동", "덱 뷰어 폰트 오류".
 target: "@reopt-ai/opt-deck"
 targetMinVersion: "1.0.0"
 ---
 
 # opt-deck installation
 
+**Read-only mode** applies to `--check`, `--dry-run` and analysis-only requests, even alongside write options. Inspect local files and report gaps, planned changes and unverified checks. Do not write files or markers, install packages, run generators or contact services. Stop before applying setup or verification steps.
+
+For requested changes, edit only the selected app and preserve unrelated work. Keep troubleshooting and examples scoped to the request.
+
 Read `node_modules/@reopt-ai/opt-deck/README.md` and the installed `package.json`. The package ships two guides under `docs/` and no `dist/docs/`.
 
 ## Choose the scope
 
 - `/opt-deck-install` detects a new install or upgrade. For an existing app, inspect versions, imports, document storage, asset paths and registered formats first.
-- `/opt-deck-install --check` reports gaps and the proposed changes without editing files, installing packages or copying assets.
 - For a request limited to authoring a deck with an existing installation, read `docs/agent-authoring.md` directly and leave the host setup intact.
 
 ## Pin agent rules
 
-For install or upgrade, use the consumer's `AGENTS.md`, falling back to `CLAUDE.md`. Use the package's `dist/agent-rules.md` if shipped, otherwise the skill's `agent-rules.md`. Insert the block once or replace its contents in place. Preserve everything outside it.
+For installation or upgrade, use the package's `dist/agent-rules.md` when present, otherwise this skill's `agent-rules.md`. Prefer `AGENTS.md`, fall back to `CLAUDE.md`, and create `AGENTS.md` only if neither exists. Insert once or replace only the block contents. Preserve outside text and report malformed or duplicate markers without rewriting them.
 
 ```
 <!-- BEGIN:reopt/opt-deck-agent-rules -->

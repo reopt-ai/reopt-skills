@@ -1,10 +1,12 @@
 ---
 name: workspace-kit-connect
 description: |
-  Connect a Reopt workspace-kit site (a copy of reopt-enterprise `apps/starter`, on `@reopt-ai/workspace-kit` / `kit-core` / `workspace-sdk`) to a real Reopt workspace: create the workspace-app installation in the platform console, copy its settings into the app, publish the app's public key, and read how far the connection got. Also for a site that is deployed but cannot sign in or read posts. Use for "connect workspace kit", "workspace app installation", "reopt-client-jwks 404", "public key not registered", "staff sign-in fails", "워크스페이스 키트 연동", "워크스페이스 앱 연동", "공개키 404", "공개키 등록", "직원 로그인 안 됨". Not for Brandapp projects (`BRANDAPP_*`) — use brandapp-sdk-install.
+  Connect or troubleshoot a deployed Reopt workspace-kit site from reopt-enterprise apps/starter. Check the installation, per-environment settings, public JWKS, machine token and staff sign-in. Use for "connect workspace kit", "reopt-client-jwks 404", "public key not registered", "워크스페이스 키트 연동", "워크스페이스 앱 연동", "공개키 등록" or "배포 후 직원 로그인 안 됨". For SDK code audits use workspace-sdk-review. For Brandapp use brandapp-sdk-install.
 ---
 
 # Workspace Kit — Connect to Reopt
+
+**Read-only mode** — `--check`, `--dry-run` or an inspection request overrides the steps below. Review existing files and supplied diagnostic results only. Report the last evidenced stage, missing evidence and proposed next steps. Do not write files or markers, run app or CLI commands, call services, sign in, generate or register keys, change settings or deploy. Keep linked skills read-only.
 
 A workspace-kit site runs with **no credentials** in dev mode (an in-memory Reopt) — which proves nothing about a real connection. This skill covers the step after that: one real installation per app, per deployed environment. It assumes work inside a `reopt-enterprise` checkout (the kits are not on npm). The kit's own docs are the reference: `docs/deployment.md` (variables, checklist), `README.md` § Connect real services, `docs/architecture.md`, the app's `.env.example` (`apps/starter` is the baseline), and `node_modules/@reopt-ai/workspace-sdk/docs/installation.md` / `machine.md`. Read them instead of restating them — and keep the CLI default `REOPT_WORKSPACE_ID` out of kit configuration. Use `workspace-sdk-install` for SDK dependencies and client code.
 
@@ -19,11 +21,9 @@ Commands are per app: `pnpm --filter <app> <script>` (`diagnose`, `verify:remote
 | Generate and store the private key | User, or the agent **writing straight into the secret store** | The key is the app's whole credential |
 | Diagnose, verify, read the result | Agent | Read-only |
 
-Hand the owner a checklist for their steps; never ask another agent session to do them.
-
 ## Step 1 — Create the installation (owner, platform console)
 
-`https://platform.reopt.ai/console` → the workspace → 연동 → **새 연동**:
+Give these steps directly to the owner. Never delegate them to another agent session. Start at `https://platform.reopt.ai/console` → the workspace → 연동 → **새 연동**.
 
 1. 앱 — kind **워크스페이스 앱** (not 브랜드앱), an immutable slug and a name. For a single-brand site, bind the intended brand. This limits the machine client’s post and product reads and identifies incoming orders. Staff access still follows workspace roles.
 2. 용도와 권한 — **직원 로그인 (connect)** for the admin console, **앱 서버 (machine)** for what the site reads on its own. Give the machine client `posts:read` (`/news`) and `tables:read` (sections that read an app table). The starter uses both clients. For an app that only runs a public site, check its own required variables. Never request `workspace:admin`. For app table structure use `reopt-declarations` with a member session.

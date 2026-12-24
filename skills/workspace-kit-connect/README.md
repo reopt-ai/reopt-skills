@@ -5,6 +5,8 @@ Connect a workspace-kit site (a copy of `reopt-ai/reopt-enterprise`'s
 the platform console, the environment-specific settings, the app's key, and how to read
 the console's connection states.
 
+Use `--check` or `--dry-run` to inspect local evidence without deploying, generating keys or contacting Reopt. For client code and authorization audits use `workspace-sdk-review`.
+
 ## Use when
 
 - a site that runs in dev mode is going to its first real environment

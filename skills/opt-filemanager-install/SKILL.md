@@ -1,23 +1,23 @@
 ---
 name: opt-filemanager-install
 description: |
-  Install, upgrade or troubleshoot @reopt-ai/opt-filemanager in React. Use for opt-filemanager connectors, Brandapp Files UI, paged listings, signed previews and uploads across route changes. Triggers include "opt file manager", "파일 매니저 설치", "브랜드앱 파일 관리 연동".
+  Install, upgrade or troubleshoot @reopt-ai/opt-filemanager in React. Connect Brandapp Files, paged storage, signed previews or cross-page upload queues. Triggers include "opt file manager", "파일 매니저 설치", "브랜드앱 파일 관리 연동", "페이지 이동 중 업로드 유지".
 target: "@reopt-ai/opt-filemanager"
 targetMinVersion: "0.3.0"
 ---
 
 # opt-filemanager installation
 
+**Read-only mode** applies to `--check`, `--dry-run` and analysis-only requests, even alongside write options. Inspect local files and report gaps, planned changes and unverified checks. Do not write files or markers, install packages, run generators or contact services. Stop before applying setup or verification steps.
+
+For requested changes, edit only the selected app and preserve unrelated work. Keep troubleshooting and examples scoped to the request.
+
 Inspect the existing storage backend, auth boundary, router, file manager and package versions.
-For `/opt-filemanager-install --check`, report gaps and proposed changes without editing or installing.
 For server-only Brandapp Files work, use `brandapp-sdk-install`.
 
 ## Pin agent rules
 
-For installation or upgrade, use the installed module's `dist/agent-rules.md` when available.
-Version 0.3.0 needs this skill's `agent-rules.md`. Add the block to the consumer's `AGENTS.md`
-(fallback `CLAUDE.md`, otherwise create `AGENTS.md`). Replace only its contents on repeat installs.
-Preserve surrounding text and avoid duplicate markers.
+For installation or upgrade, use the package's `dist/agent-rules.md` when present, otherwise this skill's `agent-rules.md`. Prefer `AGENTS.md`, fall back to `CLAUDE.md`, and create `AGENTS.md` only if neither exists. Insert once or replace only the block contents. Preserve outside text and report malformed or duplicate markers without rewriting them.
 
 ```
 <!-- BEGIN:reopt/opt-filemanager-agent-rules -->

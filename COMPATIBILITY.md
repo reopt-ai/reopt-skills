@@ -1,6 +1,6 @@
 # Compatibility Matrix
 
-Each skill declares the minimum `@reopt-ai/*` package version it assumes. "Last
+Each versioned skill declares the minimum `@reopt-ai/*` package version it assumes. "Last
 verified" = date the skill was last reconciled against that package version.
 Update both columns in the PR that touches a skill.
 
@@ -8,7 +8,7 @@ The **Target** column lists the single primary package (matches the skill's
 `target` / `targetMinVersion` frontmatter, which `pnpm validate` cross-checks).
 Per-version detail lives in each package's docs; this table stays terse.
 
-## Current state — 2026-12-24
+## Current state — 2026-12-25
 
 These are public npm targets. The enterprise kit itself is a source template.
 Minimum versions describe the baseline workflow. Check version gates in each
@@ -21,11 +21,20 @@ availability. The checks below used local clients, mock transports and package
 tools. No live login, production connector session, customer writes, ingestion,
 erasure, deployment or full browser end-to-end suite was run.
 
+### Discovery and diagnostics
+
+| Skill | Target | Min version | Last verified |
+|---|---|---|---|
+| `reopt-start` | — | — | 2026-12-25 · routing only |
+| `reopt-doctor` | — | — | 2026-12-25 · read-only project assessment |
+
 ### CLI
 
 | Skill | Target | Min version | Last verified |
 |---|---|---|---|
 | `reopt-cli` | `@reopt-ai/cli` | **0.8.0** | 2026-12-24 · 0.11.1 help, CRM and stdio discovery |
+| `reopt-mcp` | `@reopt-ai/cli` (optional stdio) | — | 2026-12-25 · 0.11.1 stdio discovery and remote policy |
+| `reopt-customer` | `@reopt-ai/cli` | **0.9.2** | 2026-12-25 · 0.11.1 CRM, pagination and conflict policies |
 | `reopt-brandapp` | `@reopt-ai/cli` (via `requires`) | — | 2026-12-24 · 0.11.1 link, scaffold, dev and sandbox behavior |
 | `reopt-eav` | `@reopt-ai/cli` (via `requires`) | — | 2026-12-24 · 0.11.1 schema, migration and record commands |
 | `reopt-declarations` | `@reopt-ai/cli` | **0.11.0** | 2026-12-24 · 0.11.1 command help and typed SDK helper imports |
@@ -49,6 +58,7 @@ erasure, deployment or full browser end-to-end suite was run.
 | `brandapp-sdk-install` | `@reopt-ai/brandapp-sdk` | **4.6.0** | 2026-12-24 · 4.6.0 stable and 4.7.0-rc.40 imports, hosts and browser guards |
 | `brandapp-sdk-review` | `@reopt-ai/brandapp-sdk` | **4.6.0** | 2026-12-24 · same builds, EAV page limits and AI gates |
 | `workspace-sdk-install` | `@reopt-ai/workspace-sdk` | **0.1.0-rc.43** | 2026-12-24 · rc.43 entry imports, emulator staff identity, tasks and Bridge ticket |
+| `workspace-sdk-review` | `@reopt-ai/workspace-sdk` | **0.1.0-rc.43** | 2026-12-25 · 0.1.0-rc.43 client boundaries, installation and tests |
 | `workspace-kit-connect` | `@reopt-ai/workspace-kit` / `kit-core` (source) | — | 2026-12-24 · enterprise starter, deployment guide, console setup, JWKS and SDK rc.43 |
 
 - Both SDKs ship top-level `docs/`. Brandapp stable has `docs/workspace.md`.
@@ -71,6 +81,8 @@ erasure, deployment or full browser end-to-end suite was run.
 | `data-sdk-integration` | `@reopt-ai/data-sdk-client` (via `requires`) | — | 2026-12-24 · server 0.12.0 forwarding, retries and mock erasure |
 | `data-event-catalog` | `@reopt-ai/data-cli` (runtime) | — | 2026-12-24 · 0.2.0 help, tools and offline v2 types, contract 0.19.0 model checks |
 | `data-sdk-review` | `@reopt-ai/data-sdk-client` | **0.2.0** | 2026-12-24 · client 0.9.0, server 0.12.0 and companion versions below |
+| `data-project-config` | `@reopt-ai/data-cli` | **0.2.0** | 2026-12-25 · 0.2.0 definition commands, locks and recovery |
+| `data-sdk-diagnose` | `@reopt-ai/data-sdk-client` | **0.2.0** | 2026-12-25 · client 0.9.0 and server 0.12.0 incident diagnostics |
 
 Use package READMEs. Server 0.11 adds native forwarding and a 50 MB queue.
 0.12 adds visitor erasure. The client and published CLI resolve contract
@@ -91,6 +103,10 @@ installed capabilities with `reopt-data tools --json`.
 | `opt-deck-install` | `@reopt-ai/opt-deck` | **1.0.0** | 2026-12-24 · 1.1.0 assets, validation, quality checks and rendering |
 | `opt-workflow-install` | `@reopt-ai/opt-workflow` | **0.1.4** | 2026-12-24 · 0.1.4 host, mock and type imports |
 | `opt-filemanager-install` | `@reopt-ai/opt-filemanager` | **0.3.0** | 2026-12-24 · 0.3.0 connector, paging and upload lifecycle across jsdom remounts |
+| `opt-design-review` | `@reopt-ai/opt-ui` | **3.0.0** | 2026-12-25 · 4.1.0, shell 2.3.1 and optional peers |
+| `opt-calendar-install` | `@reopt-ai/opt-calendar` | **1.0.1** | 2026-12-25 · 1.0.1 calendar, booking and AI entries |
+| `opt-charts-install` | `@reopt-ai/opt-charts` | **1.11.0** | 2026-12-25 · 1.11.0 chart, shell and time entries |
+| `opt-project-sync` | `@reopt-ai/opt-cli` | **1.4.4** | 2026-12-25 · 1.4.4 project commands and file contracts |
 
 - Read `dist/docs/index.md` for UI, datagrid and editor. The UI 4.1 migration
   registry stops at 3.0. Read the 4.0 changelog for breaking changes.
@@ -102,7 +118,8 @@ installed capabilities with `reopt-data tools --json`.
   Its optional grid, editor and calendar peers are `^1.10.1`, `^2.2.0`
   and `^1.0.1`. Workflow 0.1.4 pulls UI `^4.0.0`.
 - No reviewed installer target ships `dist/agent-rules.md`. Use the bundled
-  fallbacks until a package ships that file.
+  fallbacks for every supported release that lacks this file. Data CLI project
+  settings use a separate `dist/project-config-agent-rules.md` when present.
 
 ### Design CLI (used by the UI skills)
 
@@ -115,7 +132,7 @@ commands need a compatible shell. Match the bundled snapshot to the app
 this check and fell back to the bundled list. Use `OPT_REGISTRY_OFFLINE=1`
 for reproducible bundled results. Run `opt block doctor` for Blocks.
 
-### Companion packages and packages without dedicated installers
+### Companion packages and version notes
 
 | Package | Public version | Routing and status |
 |---|---|---|
@@ -140,6 +157,8 @@ Page templates come from the signed `opt block` registry. The former
 `@reopt-ai/opt-ui-surface` workspace is retired.
 
 ## Drift checklist
+
+Start with `pnpm verify` and `pnpm check:drift`. See [TESTING.md](./TESTING.md) for the package pins and blind evaluations.
 
 Run every time a new `@reopt-ai/*` package ships:
 
@@ -176,7 +195,8 @@ Quick self-check before marking a skill "verified" (runtime, not just source):
 ```bash
 # From a throwaway Next.js / Node project with the target package installed.
 # Re-invoke the skill via your agent:
-#   - it should pin the BEGIN:reopt/<pkg>-agent-rules block into AGENTS.md
+#   - on adoption, pin the BEGIN:reopt/<pkg>-agent-rules block into AGENTS.md
+#   - for a check, dry run or review, leave the entire project unchanged
 #   - it should NOT touch text outside the markers
 #   - re-running should replace the block content, not append a second copy
 #   - every dist/docs or docs path it routes to must actually exist in node_modules

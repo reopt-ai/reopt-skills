@@ -4,15 +4,15 @@
 
 ## Doc map
 
-| Task | Read (under `dist/docs/`, start at `index.md`) |
-|---|---|
-| Doc index | `dist/docs/index.md` |
-| Core and shell props | `dist/docs/02-components/` |
-| Charts and Blocks | 4.1 ships empty visuals and surfaces pages. Read opt-charts `README.md` and `CHANGELOG.md`, or run `opt block view <slug>`. |
-| Recipes (forms, dashboards, layouts) | `dist/docs/03-recipes/` |
-| Theme, styling, design tokens | `dist/docs/04-theming.md` |
-| 2.0 and 3.0 import moves, FormStore | `dist/docs/05-migration/` |
-| 4.x breaking changes and accent-solid theme tokens | Package `CHANGELOG.md` §§ [4.0.0] and [4.1.0]. The migration registry still stops at opt-ui 3.0. |
+| Task                                               | Read (under `dist/docs/`, start at `index.md`)                                                                              |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Doc index                                          | `dist/docs/index.md`                                                                                                        |
+| Core and shell props                               | `dist/docs/02-components/`                                                                                                  |
+| Charts and Blocks                                  | 4.1 ships empty visuals and surfaces pages. Read opt-charts `README.md` and `CHANGELOG.md`, or run `opt block view <slug>`. |
+| Recipes (forms, dashboards, layouts)               | `dist/docs/03-recipes/`                                                                                                     |
+| Theme, styling, design tokens                      | `dist/docs/04-theming.md`                                                                                                   |
+| 2.0 and 3.0 import moves, FormStore                | `dist/docs/05-migration/`                                                                                                   |
+| 4.x breaking changes and accent-solid theme tokens | Package `CHANGELOG.md` §§ [4.0.0] and [4.1.0]. The migration registry still stops at opt-ui 3.0.                            |
 
 ## Hard rules
 

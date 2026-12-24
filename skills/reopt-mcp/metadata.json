@@ -1,0 +1,10 @@
+{
+  "version": "2.3.0",
+  "organization": "reopt",
+  "updatedAt": "2026-12-25",
+  "abstract": "Select the remote or local Reopt MCP connection, discover allowed tools and distinguish direct changes from proposals.",
+  "references": [
+    "https://github.com/reopt-ai/reopt-skills",
+    "https://www.npmjs.com/package/@reopt-ai/cli"
+  ]
+}

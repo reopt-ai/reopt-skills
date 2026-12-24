@@ -1,14 +1,18 @@
 ---
 name: opt-chat-install
 description: |
-  Install or upgrade @reopt-ai/opt-chat in a consumer app. Covers AI SDK 7 chat setup, PromptInput form and Conversation migration, Eve agent messages, document mentions, questionnaires, tool approvals and streaming code blocks.
+  Install or upgrade @reopt-ai/opt-chat. Connect AI SDK 7, migrate PromptInput and Conversation, or integrate Eve messages, document mentions, tool approvals and streaming code. Triggers include "opt-chat 설치", "리옵트 AI 채팅 연동", "채팅 입력창 마이그레이션".
 target: "@reopt-ai/opt-chat"
 targetMinVersion: "2.0.0"
 ---
 
 # opt-chat Install
 
-> This is NOT the opt-chat you know. opt-chat ships **no** `dist/docs/` — read `node_modules/@reopt-ai/opt-chat/README.md` before writing code.
+**Read-only mode** applies to `--check`, `--dry-run` and analysis-only requests, even alongside write options. Inspect local files and report gaps, planned changes and unverified checks. Do not write files or markers, install packages, run generators or contact services. Stop before applying setup or verification steps.
+
+For requested changes, edit only the selected app and preserve unrelated work. Keep troubleshooting and examples scoped to the request.
+
+opt-chat ships **no** `dist/docs/` — read `node_modules/@reopt-ai/opt-chat/README.md` before writing code.
 
 ## Invocation
 
@@ -18,9 +22,9 @@ targetMinVersion: "2.0.0"
 /opt-chat-install --check      # Analyze only
 ```
 
-## Step 1 — Pin agent rules into AGENTS.md / CLAUDE.md
+## Pin rules during installation or upgrade
 
-Source: the module's own agent-rules file once it ships one (`@reopt-ai/opt-chat` does not, as of 2.3.0). Fallback: `agent-rules.md` bundled with this skill. Wrap content between:
+Use the installed package's `dist/agent-rules.md` when present, otherwise this skill's `agent-rules.md`. Prefer the consumer's `AGENTS.md`, fall back to `CLAUDE.md`, and create `AGENTS.md` only if neither exists. Insert once or replace only the block contents. Preserve outside text and report malformed or duplicate markers without rewriting them.
 
 ```
 <!-- BEGIN:reopt/opt-chat-agent-rules -->
@@ -28,9 +32,7 @@ Source: the module's own agent-rules file once it ships one (`@reopt-ai/opt-chat
 <!-- END:reopt/opt-chat-agent-rules -->
 ```
 
-In check mode make no edits. Otherwise insert once or replace only the marked block.
-
-## Step 2 — Consumer-side setup (this skill owns; docs cannot)
+## Consumer setup
 
 1. **Public npm registry** — no token or scoped `.npmrc` entry is required. Inspect the project `.npmrc` and `npm config get @reopt-ai:registry`; if the scope still resolves to GitHub Packages, remove only the legacy project entry `@reopt-ai:registry=https://npm.pkg.github.com`. Preserve unrelated registry/auth settings, and ask before changing user/global npm config.
 
@@ -48,7 +50,7 @@ In check mode make no edits. Otherwise insert once or replace only the marked bl
 6. **2.1+ composer** — return or await `session.handleSubmit` in submit wrappers so failed sends restore drafts. Touch Enter inserts a line break. If the app supplies `onError` for rejected files, it owns error display. Prefer 2.1.1+ for IME commit handling.
 7. **2.2+ references** — support prompts containing only references. Read `source-url` parts from the newest user message on the server and resolve allowed documents under the caller's permissions before adding model context. Never blindly fetch a submitted URL or assume the model already has the content.
 
-## Step 3 — Route to module docs
+## Route to module docs
 
 opt-chat ships **no** `dist/docs/`. Route to `node_modules/@reopt-ai/opt-chat/README.md` sections (and `CHANGELOG.md`).
 

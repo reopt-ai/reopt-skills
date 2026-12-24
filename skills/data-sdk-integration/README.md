@@ -1,9 +1,8 @@
 # data-sdk-integration
 
 Plan and implement a complete reopt Data event layer after the SDK transport is
-installed: measurement design, typed contracts, browser and server events,
-consent, and end-to-end verification; catalogue files, synchronization and
-generated types and measurement model releases are handed to `data-event-catalog`.
+installed. Use `data-event-catalog` for catalogue files, generated types and model
+releases. Use `data-sdk-diagnose` to trace existing delivery failures.
 
 ## Use when
 

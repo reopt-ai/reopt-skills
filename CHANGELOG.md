@@ -13,6 +13,12 @@ Each release is tagged `vX.Y.Z` in git; consumers can pin to a tag via the
 
 ### Added
 
+- `reopt-start` for choosing a workflow and `reopt-doctor` for read-only project diagnostics.
+- `workspace-sdk-review` for [Workspace SDK rc.43](https://www.npmjs.com/package/@reopt-ai/workspace-sdk/v/0.1.0-rc.43), `opt-design-review` for [opt-ui 4.1.0](https://www.npmjs.com/package/@reopt-ai/opt-ui/v/4.1.0) and related packages, and `data-sdk-diagnose` for [Data client 0.9.0](https://www.npmjs.com/package/@reopt-ai/data-sdk-client/v/0.9.0) delivery incidents.
+- `reopt-mcp` and `reopt-customer` for [CLI 0.11.1](https://www.npmjs.com/package/@reopt-ai/cli/v/0.11.1) and connected tools. Existing CLI requests still route to these workflows.
+- `opt-calendar-install` for [Calendar 1.0.1](https://www.npmjs.com/package/@reopt-ai/opt-calendar/v/1.0.1), `opt-charts-install` for [Charts 1.11.0](https://www.npmjs.com/package/@reopt-ai/opt-charts/v/1.11.0), `opt-project-sync` for [opt-cli 1.4.4](https://www.npmjs.com/package/@reopt-ai/opt-cli/v/1.4.4) and `data-project-config` for [data-cli 0.2.0](https://www.npmjs.com/package/@reopt-ai/data-cli/v/0.2.0).
+- [Maintainer checks](./TESTING.md) for public package drift, docs, peers, exports, marker safety, blind routing and offline consumer tasks. CI runs verification on pull requests, main pushes and a daily schedule.
+
 - `reopt-declarations` for [CLI 0.11.1](https://www.npmjs.com/package/@reopt-ai/cli/v/0.11.1). Manage forms, app tables, Works pipelines and groups with a member session. Check the deployment target, ownership, revisions and per-item results before retrying.
 - `workspace-sdk-install` for [workspace-sdk 0.1.0-rc.43](https://www.npmjs.com/package/@reopt-ai/workspace-sdk/v/0.1.0-rc.43). Covers entry-specific peers, staff and machine credentials, public forms, installed MCP reads, customer links, Bridge tickets and dev emulation.
 - `opt-deck-install` for [opt-deck 1.1.0](https://www.npmjs.com/package/@reopt-ai/opt-deck/v/1.1.0) and optional opt-deck-pptx 1.0.0, `opt-workflow-install` for [opt-workflow 0.1.4](https://www.npmjs.com/package/@reopt-ai/opt-workflow/v/0.1.4) and `opt-filemanager-install` for [opt-filemanager 0.3.0](https://www.npmjs.com/package/@reopt-ai/opt-filemanager/v/0.3.0).
@@ -22,6 +28,10 @@ Each release is tagged `vX.Y.Z` in git; consumers can pin to a tag via the
 - Add `data-event-catalog` for consumer-owned event/property specifications, catalogue synchronization, conflict recovery, and type generation. Route install/integration guidance and review remediation to the dedicated skill. The skill states the data-cli boundary (published `0.1.0` reads v1 files only; v2 files, `--with-types`, `--strict-properties` / `--strict-observed`, `--include-discovered` and partial-write recovery need `0.2.0`), names the two property scopes, and ships `metadata.json` / `README.md` like every other skill.
 
 ### Changed
+
+- Preserve the existing skill names. Route ambiguous tasks through the optional starting point and keep reviews, diagnosis, `--check` and `--dry-run` read-only across prerequisites.
+- Resolve rules from installed versions first. Keep fallbacks for older packages and distinguish Data project settings from the catalogue. Preserve the legacy analytics peer when the installed Brandapp entry requires it.
+- Validate both README indexes, marker ownership and matching pairs, shared rules, pinned versions, read-only guidance and dependency cycles. Maintainers now install dev dependencies on Node 24 before validation.
 
 **Sibling repository review — 2026-12-24** ([compatibility and verification](./COMPATIBILITY.md))
 

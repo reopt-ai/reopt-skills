@@ -1,0 +1,10 @@
+{
+  "version": "2.3.0",
+  "organization": "reopt",
+  "updatedAt": "2026-12-25",
+  "abstract": "Resolve customer identity, protect private fields and preview Reopt CRM changes. Uses the shared reopt-cli guidance.",
+  "references": [
+    "https://github.com/reopt-ai/reopt-skills",
+    "https://www.npmjs.com/package/@reopt-ai/cli"
+  ]
+}

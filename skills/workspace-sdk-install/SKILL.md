@@ -1,12 +1,14 @@
 ---
 name: workspace-sdk-install
 description: |
-  Install or upgrade @reopt-ai/workspace-sdk for Reopt workspace apps, staff sign-in, machine clients, public forms, workspace orders and quotes, installation MCP tools, webhooks or local emulation. Triggers include "createConnectClient", "createPlatformClient", "workspace-sdk", "워크스페이스 앱 개발", "직원 위임 로그인". For kit deployment use workspace-kit-connect. For customer-facing Brandapp accounts use brandapp-sdk-install.
+  Install or upgrade @reopt-ai/workspace-sdk for Reopt workspace apps, staff sign-in, machine clients, public forms, workspace orders and quotes, MCP tools, webhooks or emulation. Use for "workspace SDK setup", "createConnectClient", "createPlatformClient", "워크스페이스 앱 개발", "직원 위임 로그인" or "리옵트 주문 연동". For audits use workspace-sdk-review. For kit deployment use workspace-kit-connect. For Brandapp customers use brandapp-sdk-install.
 target: "@reopt-ai/workspace-sdk"
 targetMinVersion: "0.1.0-rc.43"
 ---
 
 # Workspace SDK installation
+
+**Read-only mode** — `--check`, `--dry-run` or a request for inspection overrides all setup and verification steps. Inspect existing files and report version, peer gaps, marker state and proposed changes only. Do not write files or markers, install, run package or project commands, start services, call APIs, generate keys or edit credentials. Keep linked skills read-only.
 
 ## Resolve the dependency
 
@@ -25,7 +27,7 @@ targetMinVersion: "0.1.0-rc.43"
 
 ## Pin agent rules
 
-Read the installed package's `dist/agent-rules.md` if present, otherwise this skill's `agent-rules.md`. Insert one block in the consumer's AGENTS.md (fallback CLAUDE.md). On repeat replace only the contents and preserve everything outside.
+In install mode, read the installed package's `dist/agent-rules.md` if present, otherwise this skill's `agent-rules.md`. Insert one block in the consumer's `AGENTS.md` (fall back to `CLAUDE.md` if present, otherwise create `AGENTS.md`). On repeat replace only the contents and preserve everything outside. Stop and report malformed, nested or duplicate markers without editing.
 
 ```
 <!-- BEGIN:reopt/workspace-sdk-agent-rules -->

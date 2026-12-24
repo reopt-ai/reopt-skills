@@ -1,7 +1,7 @@
 ---
 name: data-sdk-integration
 description: |
-  Design and implement production-grade product event instrumentation with the reopt Data SDK in a consumer app, including typed contracts, browser/server delivery, native client forwarding, visitor erasure, consent and verification. Use for "instrument events", "analytics measurement plan", "reopt event taxonomy", "data SDK integration", "reopt forward events", "reopt deleteVisitors", "방문자 데이터 삭제", "이벤트 설계", "이벤트 심기", "데이터 SDK 연동". Use data-sdk-review instead for a read-only audit.
+  Design or instrument reopt Data product events, funnels, typed event contracts, server-confirmed conversions, native forwarding or visitor erasure. Use for "instrument events", "analytics measurement plan", "reopt event taxonomy", "data SDK integration", "reopt forward events", "reopt deleteVisitors", "방문자 데이터 삭제", "이벤트 설계", "이벤트 심기", "데이터 SDK 연동", "전환 이벤트 구현". Route existing delivery failures to data-sdk-diagnose and catalogue or model files to data-event-catalog.
 requires:
   - data-sdk-install
 ---
@@ -9,6 +9,8 @@ requires:
 # reopt Data SDK Integration
 
 Load `data-sdk-install` first for transport setup. Change only the requested integration surfaces.
+For `--check`, `--dry-run` or inspection keep linked skills read-only. Skip edits, installs, scripts, API calls and live tests.
+For a general audit use `data-sdk-review`. Project settings, error rules and alerts use `data-project-config`.
 
 ## 1. Check existing instrumentation
 

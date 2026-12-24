@@ -4,18 +4,18 @@
 
 ## Doc map
 
-| Task | Read (under `dist/docs/`, start at `index.md`) |
-|---|---|
-| API reference (props, columns, editors, hooks, types) | `dist/docs/02-api/` |
-| Column definition patterns | `dist/docs/02-api/02-columns.md` |
-| Recipes | `dist/docs/03-recipes/` |
-| Migration from glide-data-grid | `dist/docs/04-migration/01-from-glide-data-grid.md` |
-| Getting started / troubleshooting | `dist/docs/01-getting-started.md`, `dist/docs/05-troubleshooting.md` |
-| Large-grid performance / row-source design | `dist/docs/06-performance.md`, `dist/docs/07-design-columnar-source.md` |
-| Toolbar (`/toolbar`) | `dist/docs/index.md` → "Toolbar" |
-| Row evaluation (`/evaluation`, server-only `/jev`, 1.7+) | `dist/docs/02-api/06-evaluation.md`, `dist/docs/03-recipes/13-evaluation-quickstart.md` |
-| Row split (1.8+) and generated tables (1.9+) | `dist/docs/03-recipes/16-row-split.md`, `dist/docs/03-recipes/17-ai-stream.md` |
-| Read-only lists, filters, grow columns and toolbar row heights | `CHANGELOG.md` §§ [1.10.0]–[1.11.0] and `README.md` § Toolbar |
+| Task                                                           | Read (under `dist/docs/`, start at `index.md`)                                          |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| API reference (props, columns, editors, hooks, types)          | `dist/docs/02-api/`                                                                     |
+| Column definition patterns                                     | `dist/docs/02-api/02-columns.md`                                                        |
+| Recipes                                                        | `dist/docs/03-recipes/`                                                                 |
+| Migration from glide-data-grid                                 | `dist/docs/04-migration/01-from-glide-data-grid.md`                                     |
+| Getting started / troubleshooting                              | `dist/docs/01-getting-started.md`, `dist/docs/05-troubleshooting.md`                    |
+| Large-grid performance / row-source design                     | `dist/docs/06-performance.md`, `dist/docs/07-design-columnar-source.md`                 |
+| Toolbar (`/toolbar`)                                           | `dist/docs/index.md` → "Toolbar"                                                        |
+| Row evaluation (`/evaluation`, server-only `/jev`, 1.7+)       | `dist/docs/02-api/06-evaluation.md`, `dist/docs/03-recipes/13-evaluation-quickstart.md` |
+| Row split (1.8+) and generated tables (1.9+)                   | `dist/docs/03-recipes/16-row-split.md`, `dist/docs/03-recipes/17-ai-stream.md`          |
+| Read-only lists, filters, grow columns and toolbar row heights | `CHANGELOG.md` §§ [1.10.0]–[1.11.0] and `README.md` § Toolbar                           |
 
 ## Hard rules
 

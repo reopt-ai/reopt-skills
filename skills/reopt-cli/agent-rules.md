@@ -2,6 +2,8 @@
 
 Use the installed `@reopt-ai/cli` package's `README.md`, `CHANGELOG.md` and `reopt <cmd> --help`. Its source-only docs and bundled plugin skills are separate from these rules.
 
+For diagnostics, review, `--check` or `--dry-run`, skip setup and all writes, including rule refreshes. Use only supported previews. Stop on ambiguous targets or environment mismatches.
+
 ## Credentials and targeting
 
 - Keep secrets, login codes, app-wide service JWTs and `~/.reopt/` out of client code, output and version control. Review executable `.reopt.config.mjs` before trusting it. Pass arguments as arrays.
@@ -18,5 +20,5 @@ Use the installed `@reopt-ai/cli` package's `README.md`, `CHANGELOG.md` and `reo
 ## MCP
 
 - Choose one overlapping server. Remote `https://mcp.reopt.ai` uses connector OAuth. Local `reopt mcp` uses the CLI session and adds checkout diagnostics. Both can mutate CRM. Discover authenticated `tools/list` and resolve ids via `reopt_workspace_list`. Never guess ids or silently select an ambiguous match.
-- Remote CRM requires workspace binding and member permissions. `customer:read` covers reads, `customer:write` adds notes or queues proposals, `customer:manage` changes customers, links, tags, journeys and existing notes. Request re-consent for missing scopes. Check pending proposals first. A queued reply, note or social action still needs Studio approval. Social review can spend credits. Use the current post version and a human-confirmed URL for mark-published.
+- Remote CRM requires workspace binding and member permissions. `customer:read` covers reads, `customer:write` adds notes or queues proposals, `customer:manage` changes customers, links, tags, journeys and existing notes. Request re-consent for missing scopes. For feedback replies, check pending proposals first and leave approval to a human in Studio. A queued reply, note or social action still needs Studio approval. Social review can spend credits. Use the current post version and a human-confirmed URL for mark-published.
 - Installed app reads depend on owner approval and separate app, order, production and sales scopes. Rediscover after permission changes. Never use another credential to route around a denial.

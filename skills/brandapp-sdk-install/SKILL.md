@@ -1,6 +1,7 @@
 ---
 name: brandapp-sdk-install
-description: Install or integrate @reopt-ai/brandapp-sdk for a customer-facing Brandapp. Covers Better Auth, OAuth, phone login, machine credentials, EAV, hosted checkout, Files, webhooks, AI, analytics and offline setup. Triggers include "brandapp sdk setup", "brandapp integration", "브랜드앱 SDK 설치", "브랜드앱 전화번호 로그인".
+description: |
+  Install or upgrade @reopt-ai/brandapp-sdk in a customer-facing Brandapp. Use for "brandapp sdk setup", "brandapp integration", "Brandapp OAuth", "브랜드앱 SDK 설치", "브랜드앱 전화번호 로그인" or "브랜드앱 결제 연동". Covers Better Auth, EAV, Files, AI, analytics, webhooks and offline setup. For an audit use brandapp-sdk-review. For staff workspace apps use workspace-sdk-install.
 target: "@reopt-ai/brandapp-sdk"
 targetMinVersion: "4.6.0"
 ---
@@ -9,9 +10,11 @@ targetMinVersion: "4.6.0"
 
 Use for one customer-facing Brandapp. For an app that works on a workspace as staff or has no Brandapp, use `workspace-sdk-install`. For a workspace-kit site connection, see `workspace-kit-connect`.
 
+**Read-only mode** — `--check`, `--dry-run` or a request for inspection overrides the installation steps below. Inspect existing files and report version, peers, marker drift and proposed changes only. Do not write files or markers, install, run project scripts, start services, call APIs or change credentials. Carry this restriction into any linked skill.
+
 ## Pin the shared rules
 
-Prefer the installed module's `dist/agent-rules.md` when present. Both 4.6.0 and 4.7.0-rc.40 need this skill's `agent-rules.md`. Append one block to the project's `AGENTS.md` (fall back to `CLAUDE.md` if present, otherwise create `AGENTS.md`). On repeat installs or reviews, replace only the content inside these markers. Preserve all other text.
+In install mode, prefer the installed module's `dist/agent-rules.md` when present. The published 4.6.0 and 4.7.0-rc.40 tarballs need this skill's `agent-rules.md`. Append one block to the project's `AGENTS.md` (fall back to `CLAUDE.md` if present, otherwise create `AGENTS.md`). On repeat installs, replace only the content inside these markers. Preserve all other text. Stop and report malformed, nested or duplicate markers without editing.
 
 ```
 <!-- BEGIN:reopt/brandapp-sdk-agent-rules -->
@@ -24,7 +27,7 @@ Prefer the installed module's `dist/agent-rules.md` when present. Both 4.6.0 and
 1. Check the lockfile and the installed package manifest. For a new install use public npm `latest` (4.6.0). Preserve existing prerelease pins. If a requested feature needs `next` (checked at 4.7.0-rc.40), explain the version requirement and get agreement before opting in. The CLI's SDK dependency does not select the application's SDK.
 2. Inspect the project `.npmrc` and `npm config get @reopt-ai:registry`. Remove only a legacy project line `@reopt-ai:registry=https://npm.pkg.github.com`. Preserve other settings. Ask before changing user/global configuration. No GitHub token is needed.
 3. Install optional peers for the features used. Better Auth needs `better-auth ^1.7.4` on stable. On rc.40 use `better-auth ^1.7.7` and matching `@better-auth/core >=1.7.7` for `/better-auth`. The core peer is also needed by `/machine`, `/installation`, `/workspace`, `/social` and `/resource` even without login. Phone login requires Better Auth **1.7.16+**. Check the resolved versions.
-4. Other optional peers include `@ai-sdk/provider >=4`, `react >=18`, `@tanstack/react-query >=5`, `@reopt-ai/opt-editor >=1`, `hono >=4` and `zod >=4` for `/workspace`. Only `/analytics` requires the deprecated `@reopt-ai/data-sdk >=0.1.1` package name. Substituting `data-sdk-client` does not satisfy that import.
+4. Other optional peers include `@ai-sdk/provider >=4`, `react >=18`, `@tanstack/react-query >=5`, `@reopt-ai/opt-editor >=1`, `hono >=4` and `zod >=4` for `/workspace` and the rc.40 `/social` and `/installation` exports. Only `/analytics` requires the deprecated `@reopt-ai/data-sdk >=0.1.1` package name. Substituting `data-sdk-client` does not satisfy that import.
 
 ## Wire the consumer project
 
@@ -57,7 +60,7 @@ Paths below are relative to `node_modules/@reopt-ai/brandapp-sdk/`. Read the ins
 | Push tokens, analytics bridge | `/push` and `/analytics` declarations, `CHANGELOG.md` 4.1. Handle disabled analytics (`null`). |
 | CMS, SEO, file manager, image hosts | `docs/cms.md`, `docs/files.md` and rc.14 file host correction. For the React file browser, see `opt-filemanager-install`. |
 | Existing 4.6 platform integrations | `docs/workspace.md` (legacy client credentials) |
-| rc.16+ platform re-exports, installations and key rotation | Resolve the matching `@reopt-ai/workspace-sdk` package and read its `docs/workspace.md`, `docs/installation.md` and `docs/machine.md`. Prefer direct imports for new code. For operator guards see Brandapp rc.18+ `docs/superadmin.md` and workspace-sdk `docs/operator.md`. |
+| rc.16+ platform re-exports, installations and key rotation | Resolve the matching `@reopt-ai/workspace-sdk` package and read its `@reopt-ai/workspace-sdk/docs/workspace.md`, `@reopt-ai/workspace-sdk/docs/installation.md` and `@reopt-ai/workspace-sdk/docs/machine.md`. Prefer direct imports for new code. For operator guards see Brandapp rc.18+ `docs/superadmin.md` and `@reopt-ai/workspace-sdk/docs/operator.md`. |
 | Offline tests and emulation | `docs/testing.md`, `docs/dev-server.md`, rc.26+ `DEV_NOT_IMPLEMENTED` (501 means unsupported locally) |
 
 ## Verify

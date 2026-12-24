@@ -1,6 +1,7 @@
 ---
 name: reopt-eav
-description: EAV schema status, sync, pull, diff, file-based migrations (plan/migrate/history/verify), record inspection and pruning (`eav records list/get/count/delete-where`), and destructive-change guardrails for reopt Brandapp projects. Use for `reopt brandapp eav`, EAV schema drift, `--delete-orphans`, or EAV record deletion.
+description: |
+  Use for Reopt Brandapp EAV schema status, sync, pull, migrations and record pruning. Triggers include "reopt brandapp eav", "--delete-orphans", "브랜드앱 EAV 마이그레이션", "EAV 레코드 삭제". For workspace app tables use reopt-declarations.
 requires:
   - reopt-cli
   - reopt-brandapp
@@ -8,11 +9,13 @@ requires:
 
 # reopt EAV
 
+For checks, review, `--check` or `--dry-run`, stay read-only across prerequisites. Skip marker writes, generated files, repairs and remote changes. Use only supported non-mutating previews within the authorized target.
+
 Check the installed CLI's `README.md` and `reopt brandapp eav <cmd> --help` before scripting. For schema authoring see Step 6.
 
 For Brandapp consumers, keep using `brandapp eav sync` despite the deprecation label. The suggested `workspace plan/apply` requires operator access. Confirm the selected service credential, environment and target before applying any change. For a workspace app's tables use `reopt-declarations` and the member's `reopt table` commands.
 
-Load `reopt-cli` and `reopt-brandapp` first. Their shared agent-rules block (`<!-- BEGIN:reopt/cli-agent-rules -->`) covers this skill too. Refresh it once through `reopt-cli`, preserving surrounding text.
+Load `reopt-cli` and `reopt-brandapp` first. Their shared agent-rules block (`<!-- BEGIN:reopt/cli-agent-rules -->`) covers this skill too. On adoption only, refresh it once through `reopt-cli`, preserving surrounding text.
 
 ## Step 1 — Command map (refer to `--help` for flags)
 
@@ -78,7 +81,7 @@ reopt brandapp eav records delete-where -e sessions -f '<same filter>' --force  
 
 | Task signal | Read |
 |---|---|
-| Schema authoring (`defineEntity`, `defineSchema`), typed entity client | `@reopt-ai/brandapp-sdk/README.md` and `docs/api-reference.md` |
+| Schema authoring (`defineEntity`, `defineSchema`), typed entity client | `@reopt-ai/brandapp-sdk/README.md` and `@reopt-ai/brandapp-sdk/docs/api-reference.md` |
 | Migration runner internals, lock behavior | `reopt brandapp eav migrate --help`, `reopt brandapp eav verify --help` |
 | `eav diff` output format / risk classification | `reopt brandapp eav diff --help` |
 | Migration scaffolding (`--from-diff`) | `reopt brandapp eav plan --help` |

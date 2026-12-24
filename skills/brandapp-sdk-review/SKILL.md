@@ -1,21 +1,24 @@
 ---
 name: brandapp-sdk-review
-description: Audit an existing @reopt-ai/brandapp-sdk integration for credential leaks, Better Auth or phone login issues, EAV correctness, React caching, AI billing, hosted checkout, analytics, Files, platform clients and webhook safety. Triggers include "brandapp sdk review", "SDK audit", "브랜드앱 SDK 점검", "EAV 최적화".
+description: |
+  Review an existing @reopt-ai/brandapp-sdk integration for credential leaks, Better Auth, EAV correctness, React caching, AI billing, checkout, analytics, Files or webhook issues. Use for "brandapp sdk review", "Brandapp security audit", "브랜드앱 SDK 점검", "브랜드앱 인증 검토" or "EAV 최적화" in a Brandapp. For delegated workspace access use workspace-sdk-review.
 target: "@reopt-ai/brandapp-sdk"
 targetMinVersion: "4.6.0"
 ---
 
 # Brandapp SDK Review
 
-## Pin the shared rules
+## Inspect without changing the project
 
-For a read-only review, inspect the marker and fallback without editing files. Otherwise use the installed `dist/agent-rules.md` when available. Both 4.6.0 and 4.7.0-rc.40 need the bundled `agent-rules.md`. Update the project's `AGENTS.md` (fall back to `CLAUDE.md` if present, otherwise create `AGENTS.md`). Share one block with install between `<!-- BEGIN:reopt/brandapp-sdk-agent-rules -->` and `<!-- END:reopt/brandapp-sdk-agent-rules -->`. Append if missing, replace stale contents only and preserve all surrounding text.
+Reviews are **read-only by default**. `--check` and `--dry-run` always mean report only, even if fixes are also requested. Inspect existing files only. Do not write files or markers, install, run project scripts, start services, call APIs or change credentials. Apply this restriction to linked skills too.
+
+Compare the project's `AGENTS.md` (fallback `CLAUDE.md`) with the installed `dist/agent-rules.md`, falling back to this skill's `agent-rules.md` when absent. Report a missing, duplicate or stale block between `<!-- BEGIN:reopt/brandapp-sdk-agent-rules -->` and `<!-- END:reopt/brandapp-sdk-agent-rules -->`. Only if explicitly asked to sync rules in write mode, use `brandapp-sdk-install`'s marker step alone and preserve surrounding text.
 
 ## Resolve versions first
 
 Read the versions resolved **from the consumer app** in its lockfile or `node_modules`. The CLI may use a different SDK. Paths below are relative to the corresponding installed `@reopt-ai/brandapp-sdk/`. Use its `CHANGELOG.md` for versions after 3.0. Respect prerelease pins.
 
-- Stable 4.6.0 needs `better-auth ^1.7.4` for auth. On 4.7.0-rc.40 (`next`), check `better-auth ^1.7.7` and matching `@better-auth/core >=1.7.7` for auth. The latter is also needed by `/machine`, `/installation`, `/workspace`, `/social` and `/resource` even without login. Check `zod >=4` for `/workspace`.
+- Stable 4.6.0 needs `better-auth ^1.7.4` for auth. On 4.7.0-rc.40 (`next`), check `better-auth ^1.7.7` and matching `@better-auth/core >=1.7.7` for auth. The latter is also needed by `/machine`, `/installation`, `/workspace`, `/social` and `/resource` even without login. Check `zod >=4` for `/workspace` and the rc.40 `/social` and `/installation` exports.
 - For earlier releases, gate advice by availability. 4.5 added the legacy platform client, 4.4 the page limit check, 4.3 `resolved` feedback, 4.2 record concurrency and TTL, 4.1 analytics, 4.0 Better Auth 1.7, 3.6 projections, 3.5 folder APIs, 3.4 subscription webhooks and feedback, 3.2 OIDC logout, 3.1 checkout. Before 3.0 check W2 and Cfg5. Before 2.0 migrate old env names.
 - RC numbers below refer to 4.7.0 only. On stable and early RCs, document the mitigation first. Never assume a later RC fix is on `latest`.
 
@@ -82,4 +85,4 @@ Use matches as leads. Trace the calling code, auth boundary and data flow. Only 
 
 ## Report
 
-Lead with exposed credentials and version blockers. Group by category. Use `[pattern-id] pattern-name`, `file:line`, one-line impact and a concise remedy with the installed doc anchor. Omit full before/after code. Offer mechanical fixes only where behavior is preserved. Require explicit approval for credential, env, data, authorization or destructive changes. Verify any edits with the app's type check and affected tests.
+Lead with exposed credentials and version blockers. Group by category. Use `[pattern-id] pattern-name`, `file:line`, one-line impact and a concise remedy with the installed doc anchor. Omit secrets and full before/after code. Identify unverified behavior and missing evidence. Only in write mode with explicitly requested fixes, apply the authorized changes and verify with the app's type check and affected tests.

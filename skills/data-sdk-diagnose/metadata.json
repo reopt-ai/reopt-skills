@@ -1,0 +1,11 @@
+{
+  "version": "2.3.0",
+  "organization": "reopt",
+  "updatedAt": "2026-12-25",
+  "abstract": "Diagnose missing, late, duplicate or misattributed reopt Data events from existing SDK, proxy, ingest and reporting evidence without changing the integration.",
+  "references": [
+    "https://github.com/reopt-ai/reopt-skills",
+    "https://github.com/reopt-ai/reopt-data",
+    "https://www.npmjs.com/package/@reopt-ai/data-sdk-client"
+  ]
+}

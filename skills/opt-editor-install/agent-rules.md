@@ -4,13 +4,13 @@
 
 ## Doc map
 
-| Task | Read (under `dist/docs/`, start at `index.md`) |
-|---|---|
-| API (components, hooks, store, serialization, types) | `dist/docs/02-api/` |
-| AI streaming integration | `dist/docs/02-api/04-ai-stream.md`, `dist/docs/03-recipes/03-ai-streaming.md` |
-| Schema-only server catalog (2.2+) | `CHANGELOG.md` § [2.2.0], `dist/server.d.ts` |
-| Recipes (custom blocks, markdown, diff-review, …) | `dist/docs/03-recipes/` |
-| Getting started / troubleshooting | `dist/docs/01-getting-started.md`, `dist/docs/05-troubleshooting.md` |
+| Task                                                 | Read (under `dist/docs/`, start at `index.md`)                                |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------- |
+| API (components, hooks, store, serialization, types) | `dist/docs/02-api/`                                                           |
+| AI streaming integration                             | `dist/docs/02-api/04-ai-stream.md`, `dist/docs/03-recipes/03-ai-streaming.md` |
+| Schema-only server catalog (2.2+)                    | `CHANGELOG.md` § [2.2.0], `dist/server.d.ts`                                  |
+| Recipes (custom blocks, markdown, diff-review, …)    | `dist/docs/03-recipes/`                                                       |
+| Getting started / troubleshooting                    | `dist/docs/01-getting-started.md`, `dist/docs/05-troubleshooting.md`          |
 
 ## Hard rules
 

@@ -1,18 +1,18 @@
 ---
 name: opt-editor-install
 description: |
-  Install or upgrade @reopt-ai/opt-editor in a consumer app. Migrate EditorSpec storage, wire AI streaming with serverDefaultCatalog, or diagnose Markdown import, list styling and theme regressions.
+  Install or upgrade @reopt-ai/opt-editor. Migrate EditorSpec storage, connect serverDefaultCatalog to AI streaming or troubleshoot Markdown import and theme regressions. Triggers include "opt-editor 설치", "리옵트 에디터 연동", "에디터 스키마 이전", "에디터 AI 스트리밍".
 target: "@reopt-ai/opt-editor"
 targetMinVersion: "2.1.0"
 ---
 
 # opt-editor Install
 
-> This is NOT the opt-editor you know. Read `node_modules/@reopt-ai/opt-editor/dist/docs/` before writing code.
+**Read-only mode** applies to `--check`, `--dry-run` and analysis-only requests, even alongside write options. Inspect local files and report gaps, planned changes and unverified checks. Do not write files or markers, install packages, run generators or contact services. Stop before applying setup or verification steps.
 
-## When to apply
+For requested changes, edit only the selected app and preserve unrelated work. Keep troubleshooting and examples scoped to the request.
 
-Consumer project depends on `@reopt-ai/opt-editor`. Triggers: "install", "init", "setup", "upgrade", "update" — with or without an `opt-` / `editor` prefix.
+Read `node_modules/@reopt-ai/opt-editor/dist/docs/` before writing code.
 
 ## Invocation
 
@@ -23,9 +23,9 @@ Consumer project depends on `@reopt-ai/opt-editor`. Triggers: "install", "init",
 /opt-editor-install --dry-run    # Analyze only
 ```
 
-## Step 1 — Pin agent rules into AGENTS.md / CLAUDE.md
+## Pin rules during installation or upgrade
 
-Source: the module's own agent-rules file once it ships one (`@reopt-ai/opt-editor` does not, as of 2.2.0). Fallback: `agent-rules.md` bundled with this skill. Wrap content between:
+Use the installed package's `dist/agent-rules.md` when present, otherwise this skill's `agent-rules.md`. Prefer the consumer's `AGENTS.md`, fall back to `CLAUDE.md`, and create `AGENTS.md` only if neither exists. Insert once or replace only the block contents. Preserve outside text and report malformed or duplicate markers without rewriting them.
 
 ```
 <!-- BEGIN:reopt/opt-editor-agent-rules -->
@@ -33,9 +33,7 @@ Source: the module's own agent-rules file once it ships one (`@reopt-ai/opt-edit
 <!-- END:reopt/opt-editor-agent-rules -->
 ```
 
-Skip all edits in dry-run mode. Otherwise insert once or replace only the marked block.
-
-## Step 2 — Consumer-side setup (this skill owns; docs cannot)
+## Consumer setup
 
 1. **Public npm registry** — no token or scoped `.npmrc` entry is required. Inspect the project `.npmrc` and `npm config get @reopt-ai:registry`; if the scope still resolves to GitHub Packages, remove only the legacy project entry `@reopt-ai:registry=https://npm.pkg.github.com`. Preserve unrelated registry/auth settings, and ask before changing user/global npm config.
 
@@ -51,7 +49,7 @@ Skip all edits in dry-run mode. Otherwise insert once or replace only the marked
 
 5. **2.1 → 2.2** — check selection styling and list markers under host resets. Use at least 2.1.2 when parsing Markdown with empty list items, which could hang earlier builds. Verify heading styles and explicit dark/light themes on 2.2 before keeping local CSS workarounds.
 
-## Step 3 — Route to module docs
+## Route to module docs
 
 | Task signal | Read |
 |---|---|
@@ -67,25 +65,11 @@ Skip all edits in dry-run mode. Otherwise insert once or replace only the marked
 | Recipes (basic, custom blocks, markdown, image, …) | `dist/docs/03-recipes/` |
 | Troubleshooting | `dist/docs/05-troubleshooting.md` |
 
-## Pipeline (auto-branch)
-
-| # | Step | Init | Upgrade |
-|---|---|---|---|
-| 1 | Detect current state | ✓ | ✓ |
-| 2 | Public-registry preflight + legacy override cleanup | ✓ | ✓ |
-| 3 | Install / update package | ✓ | ✓ |
-| 4 | CSS import check | ✓ | ✓ |
-| 5 | Catalog generation | ✓ | – |
-| 6 | Editor component generation | ✓ | – |
-| 7 | Breaking-change edits | – | ✓ |
-| 8 | Deprecated fixes (opt-in) | – | ✓ |
-| 9 | 2.0 import/data migration gate + summary | – | ✓ |
-
-Detailed procedure lives in module docs — start at `dist/docs/index.md`, then `dist/docs/01-getting-started.md`. Read before acting.
+For a new install, set up CSS, catalog and editor. For upgrades, preserve the current editor and review existing imports and stored specs before applying changes. Keep deprecated cleanup opt-in.
 
 ## Safety
 
-- Never upgrade without an impact scan (run `--dry-run` first).
+- Scan for affected code before an upgrade.
 - Confirm before overwriting existing files.
 - Apply breaking-change edits in logical groups — never bulk-apply.
 - Do not finish until `tsc --noEmit` passes.

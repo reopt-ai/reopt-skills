@@ -10,7 +10,7 @@ Resolve the app's installed `@reopt-ai/brandapp-sdk` version before changing cod
 - **Set trusted hosts before sending credentials.** Stable non-production defaults use the retired `*.reopt.de:3443` hosts. For real Reopt use `REOPT_BASE_URL=https://brandapp.reopt.ai`, `REOPT_ID_BASE_URL=https://id.reopt.ai`, and for legacy platform calls `REOPT_PLATFORM_URL=https://platform.reopt.ai`. Pass explicit URLs where env is unavailable. rc.40 dev defaults use `*.local.reopt.io`. For offline mode point the app and auth hosts to the emulator. Never put `NODE_TLS_REJECT_UNAUTHORIZED=0` in env files.
 - Public npm needs no GitHub Packages credentials. Remove only the exact legacy project override `@reopt-ai:registry=https://npm.pkg.github.com`. Preserve other settings and ask before changing user/global config.
 - **Stable** — existing server Basic credentials work only with appropriate grants. **rc.40** — separate the web login client, machine client for app data and adapter client for remote auth (`brandapp:auth-adapter`). Pair each server `authorization` provider with its own `clientId` and Brandapp API audience. Keep `REOPT_CLIENT_PRIVATE_KEY_JWK` server-only. Publish only the public JWKS. The env singleton still initializes with Basic credentials.
-- **Peers** — the SDK declares optional peers. For auth use `better-auth ^1.7.4` on stable or `^1.7.7` on rc.40. rc.40 needs matching `@better-auth/core >=1.7.7` for `/better-auth`, `/machine`, `/installation`, `/workspace`, `/social` and `/resource`. Check `zod >=4` for `/workspace`. Resolve other peers from the installed manifest.
+- **Peers** — the SDK declares optional peers. For auth use `better-auth ^1.7.4` on stable or `^1.7.7` on rc.40. rc.40 needs matching `@better-auth/core >=1.7.7` for `/better-auth`, `/machine`, `/installation`, `/workspace`, `/social` and `/resource`. Check `zod >=4` for `/workspace` and the rc.40 `/social` and `/installation` exports. Resolve other peers from the installed manifest.
 
 ## Route by task
 
@@ -23,7 +23,7 @@ Resolve the app's installed `@reopt-ai/brandapp-sdk` version before changing cod
 | Analytics, push, terms metadata, plan changes, backfill | Installed `/analytics`, `/push`, `/terms`, `/plans`, `/eav` declarations |
 | Dev server and tests | `docs/dev-server.md`, `docs/testing.md` |
 | Legacy 4.6 platform client | `docs/workspace.md` |
-| rc.16+ workspace, installation, machine keys and rotation | Matching `@reopt-ai/workspace-sdk` package's `docs/workspace.md`, `docs/installation.md`, `docs/machine.md`. For operator guards see Brandapp rc.18+ `docs/superadmin.md` and workspace-sdk `docs/operator.md`. |
+| rc.16+ workspace, installation, machine keys and rotation | Matching `@reopt-ai/workspace-sdk` package's `@reopt-ai/workspace-sdk/docs/workspace.md`, `@reopt-ai/workspace-sdk/docs/installation.md`, `@reopt-ai/workspace-sdk/docs/machine.md`. For operator guards see Brandapp rc.18+ `docs/superadmin.md` and `@reopt-ai/workspace-sdk/docs/operator.md`. |
 
 ## Consumer checks
 

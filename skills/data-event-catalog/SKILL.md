@@ -1,13 +1,17 @@
 ---
 name: data-event-catalog
 description: |
-  Manage a consumer project's reopt Data catalogue or TypeScript measurement model, including event and property metadata, drift, lock files, generated types and model releases. Use for "reopt-data.events.json", "reopt-data model", "defineModel", "event catalogue", "이벤트 카탈로그", "이벤트 명세 관리", "카탈로그 동기화", "측정 모델 배포". Product journey design and tracking call sites belong to data-sdk-integration.
+  Manage a consumer project's reopt Data catalogue or TypeScript measurement model, including event and property metadata, drift, lock files, generated types and model releases. Use for "event catalogue as code", "reopt-data event push", "reopt-data.events.json", "reopt-data model", "defineModel", "이벤트 타입 생성", "이벤트 카탈로그", "이벤트 명세 관리", "카탈로그 동기화", "측정 모델 배포". Product journey design and tracking call sites belong to data-sdk-integration.
 ---
 
 # reopt Data event catalogue and measurement model
 
 Manage definitions independently of SDK installation. Route delivery to `data-sdk-install` and product
-instrumentation to `data-sdk-integration`.
+instrumentation to `data-sdk-integration`. For project settings, keyed alerts and error rules use
+`data-project-config`. For existing event delivery failures use `data-sdk-diagnose`.
+
+`--check` and `--dry-run` are read-only skill modes. Skip edits, marker writes, installs, scripts, API calls,
+pull, generation and apply. Report the local plan and carry these limits into linked skills.
 
 ## Identify the owner before editing
 
@@ -30,10 +34,11 @@ instrumentation to `data-sdk-integration`.
 
 ## Persist consumer guidance
 
-For adoption, use the installed CLI's `dist/agent-rules.md` if present, else this skill's `agent-rules.md`. Put it
+For adoption, use `@reopt-ai/data-cli/dist/agent-rules.md` if present, else this skill's `agent-rules.md`.
+The CLI's separate `dist/project-config-agent-rules.md` belongs to `data-project-config`. Put catalogue rules
 inside `<!-- BEGIN:reopt/data-event-catalog-agent-rules -->` and
-`<!-- END:reopt/data-event-catalog-agent-rules -->` in the consumer's `AGENTS.md` (fallback `CLAUDE.md`). Replace
-only this block, preserving surrounding text. Leave markers alone during read-only inspection.
+`<!-- END:reopt/data-event-catalog-agent-rules -->` in the consumer's `AGENTS.md` (fallback `CLAUDE.md`, otherwise create `AGENTS.md`). Replace
+only this block, preserving surrounding text. Leave markers alone during read-only inspection. Stop and report malformed, nested or duplicate markers without editing.
 
 ## Shared measurement rules
 

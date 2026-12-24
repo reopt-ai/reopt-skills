@@ -4,13 +4,13 @@
 
 ## Doc map
 
-| Task | Read |
-|---|---|
-| Recipe decision tree, slot rules, policy | `shell-llms.txt` |
-| Component / prop API, published exports (`.`, `./core`, `./meta`, `./datagrid`, `./editor`, `./calendar`) | `README.md` + installed `package.json` |
-| Authoring audit / scoring | `@reopt-ai/opt-cli/audit`; `npx @reopt-ai/opt-cli harness check|test|doctor` |
-| Console and list grids (2.1), router links and selected rows (2.2), side panel, rail, subnavigation and route tabs (2.3) | `CHANGELOG.md` and the installed entry declarations |
-| Breaking changes per version | `CHANGELOG.md` |
+| Task                                                                                                                     | Read                                                            |
+| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Recipe decision tree, slot rules, policy                                                                                 | `shell-llms.txt`                                                |
+| Component / prop API, published exports (`.`, `./core`, `./meta`, `./datagrid`, `./editor`, `./calendar`)                | `README.md` + installed `package.json`                          |
+| Authoring audit / scoring                                                                                                | `@reopt-ai/opt-cli/audit`; `npx @reopt-ai/opt-cli harness check | test | doctor` |
+| Console and list grids (2.1), router links and selected rows (2.2), side panel, rail, subnavigation and route tabs (2.3) | `CHANGELOG.md` and the installed entry declarations             |
+| Breaking changes per version                                                                                             | `CHANGELOG.md`                                                  |
 
 ## Hard rules
 

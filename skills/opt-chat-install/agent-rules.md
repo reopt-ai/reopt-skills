@@ -4,12 +4,12 @@
 
 ## Doc map
 
-| Task | Read (opt-chat ships no docs dir — use `README.md`) |
-|---|---|
-| Composition, hooks (`useChatSession`), part renderers, input, streaming | `README.md` § Component catalog |
+| Task                                                                                                             | Read (opt-chat ships no docs dir — use `README.md`)                                                                |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Composition, hooks (`useChatSession`), part renderers, input, streaming                                          | `README.md` § Component catalog                                                                                    |
 | Eve, tool history and submit recovery (2.1+), document mentions (2.2+), message slots and code highlights (2.3+) | `README.md` §§ eve, Questions, model controls, and submission, References, and the matching `CHANGELOG.md` entries |
-| opt-ui token / design-system integration | `README.md` § Design system integration |
-| Version migration / breaking changes | `CHANGELOG.md` (§ `[2.0.0]` for 1.1 → 2.0), `README.md` §§ Migration 1.0 → 1.1 / 0.1 → 0.2 |
+| opt-ui token / design-system integration                                                                         | `README.md` § Design system integration                                                                            |
+| Version migration / breaking changes                                                                             | `CHANGELOG.md` (§ `[2.0.0]` for 1.1 → 2.0), `README.md` §§ Migration 1.0 → 1.1 / 0.1 → 0.2                         |
 
 ## Hard rules
 

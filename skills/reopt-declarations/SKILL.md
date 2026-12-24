@@ -10,7 +10,9 @@ requires:
 
 # Reopt resource declarations
 
-Load `reopt-cli` and refresh its shared `<!-- BEGIN:reopt/cli-agent-rules -->` block once. Use a member session with the specific editor permission. Runtime credentials, the operator's `workspace apply` and MCP tools cannot substitute for this workflow.
+For checks, review, `--check` or `--dry-run`, stay read-only across prerequisites. Skip marker writes, generated files, repairs and remote changes. Use only supported non-mutating previews within the authorized target.
+
+Load `reopt-cli`. On adoption only, refresh its shared `<!-- BEGIN:reopt/cli-agent-rules -->` block once. Use a member session with the specific editor permission. Runtime credentials, the operator's `workspace apply` and MCP tools cannot substitute for this workflow.
 
 ## Identify the target
 

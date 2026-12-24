@@ -1,18 +1,18 @@
 ---
 name: opt-datagrid-install
 description: |
-  Install, upgrade, tune or migrate @reopt-ai/opt-datagrid. Covers glide-data-grid, ag-grid, react-data-grid and MUI DataGrid migrations, toolbar and column sizing, valueCacheMaxRows, split rows, row evaluation, AI stream invalidations and generating tables with json-render.
+  Install, tune or migrate @reopt-ai/opt-datagrid, including glide-data-grid, ag-grid, react-data-grid and MUI migrations. Covers split rows, valueCacheMaxRows, row evaluation and AI tables. Triggers include "데이터그리드 설치", "AG Grid에서 opt-datagrid로 이전", "리옵트 그리드 성능 개선".
 target: "@reopt-ai/opt-datagrid"
 targetMinVersion: "1.7.0"
 ---
 
 # opt-datagrid Install
 
-> This is NOT the opt-datagrid you know. Read `node_modules/@reopt-ai/opt-datagrid/dist/docs/` before writing code.
+**Read-only mode** applies to `--check`, `--dry-run`, `verify` and analysis-only requests, even alongside write options. Inspect local files and report gaps, planned changes and unverified checks. Do not write files or markers, install packages, run generators or contact services. Stop before applying setup or verification steps.
 
-## When to apply
+For requested changes, edit only the selected app and preserve unrelated work. Keep troubleshooting and examples scoped to the request.
 
-Consumer project depends on `@reopt-ai/opt-datagrid`, or is migrating away from another grid library. Triggers: "install", "init", "setup", "upgrade", "update", "migrate", "replace glide-data-grid", "replace ag-grid".
+Read `node_modules/@reopt-ai/opt-datagrid/dist/docs/` before writing code.
 
 ## Invocation
 
@@ -29,9 +29,9 @@ Consumer project depends on `@reopt-ai/opt-datagrid`, or is migrating away from 
 /opt-datagrid-install example <pattern>
 ```
 
-## Step 1 — Pin agent rules into AGENTS.md / CLAUDE.md
+## Pin rules during installation or upgrade
 
-Source: the module's own agent-rules file once it ships one (`@reopt-ai/opt-datagrid` does not, as of 1.11.0). Fallback: `agent-rules.md` bundled with this skill. Wrap content between:
+Use the installed package's `dist/agent-rules.md` when present, otherwise this skill's `agent-rules.md`. Prefer the consumer's `AGENTS.md`, fall back to `CLAUDE.md`, and create `AGENTS.md` only if neither exists. Insert once or replace only the block contents. Preserve outside text and report malformed or duplicate markers without rewriting them.
 
 ```
 <!-- BEGIN:reopt/opt-datagrid-agent-rules -->
@@ -39,9 +39,7 @@ Source: the module's own agent-rules file once it ships one (`@reopt-ai/opt-data
 <!-- END:reopt/opt-datagrid-agent-rules -->
 ```
 
-Skip edits in check, verify and dry-run modes. Otherwise insert once or replace only the marked block.
-
-## Step 2 — Consumer-side setup (this skill owns; docs cannot)
+## Consumer setup
 
 1. **Public npm registry** — no token or scoped `.npmrc` entry is required. Inspect the project `.npmrc` and `npm config get @reopt-ai:registry`; if the scope still resolves to GitHub Packages, remove only the legacy project entry `@reopt-ai:registry=https://npm.pkg.github.com`. Preserve unrelated registry/auth settings, and ask before changing user/global npm config.
 2. **Prereqs** — Node 20+, React and React DOM 19. Keep the host package manager.
@@ -55,7 +53,7 @@ Skip edits in check, verify and dry-run modes. Otherwise insert once or replace 
 10. **AI tables (1.9+)** — use `/json-render` on the server and `/stream` on the client. For the full pair install `@json-render/core`, `@json-render/directives` and `@json-render/yaml` at exactly `0.21.4`, plus `yaml ^2.8.2` and `zod ^4.3.6`. Ordinary grids and invalidation-only `/ai-stream` need none of them.
     - Preserve newline-only chunks through the transport. The recipe calls out BrandApp SDK versions before 4.7.0-rc.10. Limit prompt samples to authorized fields, keep model edits to existing values reviewable and preserve human edits on conflict.
 
-## Step 3 — Route to module docs
+## Route to module docs
 
 | Task signal | Read |
 |---|---|
@@ -74,7 +72,7 @@ Skip edits in check, verify and dry-run modes. Otherwise insert once or replace 
 | Read-only focus, marker labels and filters (1.10.x), column grow, row lines and header menus (1.11+) | `CHANGELOG.md` §§ [1.10.0]–[1.11.0], `dist/docs/02-api/02-columns.md` and `README.md` §§ Toolbar, Advanced hooks |
 | Embedded list look (`DataGridTheme` `frameBorderColor` / `columnBorderColor` / `borderRadius` / `boxShadow`; 1.7+) | `README.md` § "Embedded list appearance" — not in `dist/docs/` |
 | Future row-source / columnar-source design boundary | `dist/docs/07-design-columnar-source.md` |
-| Theme integration (opt-ui tokens) | opt-ui `dist/docs/04-theming.md` |
+| Theme integration (opt-ui tokens) | `@reopt-ai/opt-ui/dist/docs/04-theming.md` |
 
 ## Mode selection
 
@@ -84,7 +82,7 @@ Skip edits in check, verify and dry-run modes. Otherwise insert once or replace 
 
 ## Safety
 
-- Never upgrade without an impact scan (run `--check` first).
+- Scan for affected code before an upgrade.
 - **Migrate processes files one at a time** — convert one, wait for approval, then continue.
 - Apply breaking-change edits in logical groups, never bulk.
 - Do not finish until `tsc --noEmit` passes.

@@ -23,6 +23,7 @@ use its TypeScript measurement model and release history instead.
 - transport setup (`data-sdk-install`), measurement planning and call sites
   (`data-sdk-integration`), or a read-only audit (`data-sdk-review`)
 - standalone segment creation and static audience membership belong in the console
+- project settings, error rules and alerts use `data-project-config`
 
 ## What it pins
 

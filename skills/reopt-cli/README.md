@@ -1,3 +1,3 @@
 # reopt-cli
 
-Start here for CLI sessions, workspace selection, CI credentials, CRM imports, MCP discovery and authorization. Pins the shared rules used by `reopt-brandapp`, `reopt-eav` and `reopt-declarations`.
+Use this skill for sessions, workspace selection, global flags and CI credentials. Its shared rules cover Brandapp, EAV, declarations and CRM commands. For customer operations use `reopt-customer`. For connector setup and grants use `reopt-mcp`.

@@ -1,12 +1,16 @@
 ---
 name: opt-ui-install
 description: |
-  Install, migrate or upgrade @reopt-ai/opt-ui in a consumer project. Wire Tailwind v4, OptThemeProvider and app.css, add opt-cli Block/Surface templates, or migrate opt-ui 4 Resizable, Tabs, Breadcrumb and Toast usage. Includes SQL query workspace, CriteriaBuilder, session replay and opt-ui theme setup.
+  Install, migrate or upgrade @reopt-ai/opt-ui, set up Tailwind v4, OptThemeProvider and app.css, or add a Block or Surface with opt-cli. Includes opt-ui 4 migrations, SQL workspaces and replay. Triggers include "opt-ui 설치", "리옵트 UI 테마 설정", "opt-ui 블록 추가", "opt-ui 4 마이그레이션".
 target: "@reopt-ai/opt-ui"
 targetMinVersion: "3.0.0"
 ---
 
 # opt-ui Install
+
+**Read-only mode** applies to `--check`, `--dry-run` and analysis-only requests, even alongside write options. Inspect local files and report gaps, planned changes and unverified checks. Do not write files or markers, install packages, run generators or contact services. Stop before applying setup or verification steps.
+
+For requested changes, edit only the selected app and preserve unrelated work. Keep troubleshooting and examples scoped to the request.
 
 Inspect the installed package and lockfile before choosing a target. Read `node_modules/@reopt-ai/opt-ui/dist/docs/` and the target package's `CHANGELOG.md`. Never import monorepo source paths.
 
@@ -20,9 +24,9 @@ Inspect the installed package and lockfile before choosing a target. Read `node_
 /opt-ui-install --dry-run        # Analyze only
 ```
 
-## Step 1 — Pin agent rules into AGENTS.md / CLAUDE.md
+## Pin rules during installation or upgrade
 
-Source: the module's own agent-rules file once it ships one (`@reopt-ai/opt-ui` does not, as of 4.1.0). Fallback: `agent-rules.md` bundled with this skill. Wrap content between:
+Use the installed package's `dist/agent-rules.md` when present, otherwise this skill's `agent-rules.md`. Prefer the consumer's `AGENTS.md`, fall back to `CLAUDE.md`, and create `AGENTS.md` only if neither exists. Insert once or replace only the block contents. Preserve outside text and report malformed or duplicate markers without rewriting them.
 
 ```
 <!-- BEGIN:reopt/opt-ui-agent-rules -->
@@ -30,9 +34,7 @@ Source: the module's own agent-rules file once it ships one (`@reopt-ai/opt-ui` 
 <!-- END:reopt/opt-ui-agent-rules -->
 ```
 
-Skip all writes in check and dry-run modes. Otherwise insert once or replace only the marked block, preserving surrounding text.
-
-## Step 2 — Consumer-side setup (this skill owns; docs cannot)
+## Consumer setup
 
 1. **Public npm registry** — no token or scoped `.npmrc` entry is required. Inspect the project `.npmrc` and `npm config get @reopt-ai:registry`; if the scope still resolves to GitHub Packages, remove only the legacy project entry `@reopt-ai:registry=https://npm.pkg.github.com`. Preserve unrelated registry/auth settings, and ask before changing user/global npm config.
 
@@ -54,7 +56,7 @@ Skip all writes in check and dry-run modes. Otherwise insert once or replace onl
 
 5. **CLI checks** — run `opt block doctor` for installed Blocks and `opt harness doctor` only for a configured harness with a resolvable shell peer. See `opt-shell-install` for the opt-cli peer conflict. There is no top-level `opt doctor`.
 
-## Step 3 — Route to module docs
+## Route to module docs
 
 Start at `dist/docs/index.md`. Deprecated 1.16.0 omitted the tree. Upgrade it and use its `COMPONENT_CATALOG.md` in the meantime.
 
@@ -81,7 +83,7 @@ Start at `dist/docs/index.md`. Deprecated 1.16.0 omitted the tree. Upgrade it an
 
 ## Safety
 
-- Never upgrade without an impact scan (run `--check` first).
+- Scan for affected code before an upgrade.
 - Confirm before overwriting existing files.
 - Apply breaking-change edits in logical groups — never bulk-apply across categories.
 - Do not finish until `tsc --noEmit` passes.

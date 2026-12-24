@@ -1,11 +1,14 @@
 ---
 name: reopt-brandapp
-description: Brandapp linking, listing, doctor checks, terms management, project scaffolding (`init`), the in-memory dev server, seed data, and sandbox environments for the reopt CLI. Use when a task involves `reopt brandapp list`, `link`, `unlink`, `doctor`, `term list`, `init`, `dev`, `seed`, or `env`.
+description: |
+  Use for Reopt Brandapp linking, sandbox environments, terms, local dev, seeding and project scaffolding. Triggers include "reopt brandapp link", "reopt brandapp doctor", "브랜드앱 연결", "리옵트 샌드박스". For SDK login integration use brandapp-sdk-install.
 requires:
   - reopt-cli
 ---
 
 # reopt Brandapp
+
+For checks, review, `--check` or `--dry-run`, stay read-only across prerequisites. Skip marker writes, generated files, repairs and remote changes. Use only supported non-mutating previews within the authorized target.
 
 Run `reopt brandapp --help` / `reopt brandapp <cmd> --help` for the live command tree. The CLI ships no `dist/docs/`; if narrative context is needed, locate the `README.md` from the actual CLI installation or source checkout instead of assuming a local `node_modules` path.
 

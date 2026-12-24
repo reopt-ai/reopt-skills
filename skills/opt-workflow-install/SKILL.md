@@ -1,21 +1,24 @@
 ---
 name: opt-workflow-install
 description: |
-  Install or upgrade @reopt-ai/opt-workflow in a React app. Set up WorkflowEditor or WorkflowViewer, connect a WorkflowHost, troubleshoot missing run events, or integrate custom workflow nodes, simulation and AI proposal previews.
+  Install or upgrade @reopt-ai/opt-workflow in React. Configure WorkflowEditor, WorkflowViewer, WorkflowHost, custom nodes, simulations or AI proposal previews. Triggers include "opt-workflow 설치", "리옵트 워크플로우 편집기 연동", "워크플로 실행 이벤트 누락".
 target: "@reopt-ai/opt-workflow"
 targetMinVersion: "0.1.4"
 ---
 
 # opt-workflow installation
 
+**Read-only mode** applies to `--check`, `--dry-run` and analysis-only requests, even alongside write options. Inspect local files and report gaps, planned changes and unverified checks. Do not write files or markers, install packages, run generators or contact services. Stop before applying setup or verification steps.
+
+For requested changes, edit only the selected app and preserve unrelated work. Keep troubleshooting and examples scoped to the request.
+
 Read `node_modules/@reopt-ai/opt-workflow/README.md` and the installed manifest. This 0.x package ships a Korean README and declarations. Check the target version's `CHANGELOG.md` before upgrading.
 
 - `/opt-workflow-install` detects a new installation or an upgrade. Inspect any existing host, persistence and runner before editing.
-- `/opt-workflow-install --check` reports gaps and the proposed changes without editing files or starting runs.
 
 ## Pin agent rules
 
-For install or upgrade, use the consumer's `AGENTS.md`, falling back to `CLAUDE.md`. Prefer the module's `dist/agent-rules.md` once available. Otherwise use this skill's `agent-rules.md`. Insert once or replace only the contents of the matching block.
+For installation or upgrade, use the package's `dist/agent-rules.md` when present, otherwise this skill's `agent-rules.md`. Prefer `AGENTS.md`, fall back to `CLAUDE.md`, and create `AGENTS.md` only if neither exists. Insert once or replace only the block contents. Preserve outside text and report malformed or duplicate markers without rewriting them.
 
 ```
 <!-- BEGIN:reopt/opt-workflow-agent-rules -->
