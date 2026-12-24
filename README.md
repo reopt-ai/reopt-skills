@@ -4,7 +4,7 @@ A reusable skills repository for `reopt` engineering workflows — installable i
 
 > 한국어 문서는 [README_KO.md](./README_KO.md) 를 보세요.
 >
-> Every package targeted by these skills is available from the public npm registry. No GitHub Packages token or scoped `.npmrc` entry is required.
+> Installers target public npm packages. The enterprise kit is a source template. No GitHub Packages token or scoped `.npmrc` entry is required.
 >
 > **Upgrading from v1.x?** See [MIGRATION-v2.md](./MIGRATION-v2.md) for the slim-skill rewrite.
 
@@ -29,9 +29,9 @@ Skill pages on the directory: [`skills.sh/reopt-ai/reopt-skills`](https://skills
 Each skill has two jobs:
 
 1. **Pin an agent-rules marker block** into the consumer project's `AGENTS.md` (or `CLAUDE.md`). The block is bracketed with `<!-- BEGIN:reopt/<pkg>-agent-rules -->` … `<!-- END:reopt/<pkg>-agent-rules -->` markers, so a re-install or version bump replaces only the block content and leaves everything else untouched. The Next.js community uses the same pattern.
-2. **Route the agent to module docs.** Each `@reopt-ai/*` package ships its own docs — `dist/docs/` (opt-ui / opt-datagrid / opt-editor), top-level `docs/` (brandapp-sdk), or `README.md` / `shell-llms.txt` (cli, opt-chat, opt-shell). SKILL.md does not duplicate API surface — it tells the agent which doc to read for which task and pins package-level invariants the docs can't enforce (legacy registry cleanup, env-namespace rules, peer deps, destructive guardrails).
+2. **Route the agent to module docs.** Each `@reopt-ai/*` package ships its own docs — `dist/docs/` (opt-ui / opt-datagrid / opt-editor), top-level `docs/` (brandapp-sdk, workspace-sdk, opt-deck), or `README.md` / `shell-llms.txt` (cli, opt-chat, opt-shell). SKILL.md does not duplicate API surface — it tells the agent which doc to read for which task and pins package-level invariants the docs can't enforce (legacy registry cleanup, env-namespace rules, peer deps, destructive guardrails).
 
-Until a target package publishes its own `dist/agent-rules.md`, each skill ships a fallback `agent-rules.md` alongside SKILL.md.
+Until a target package publishes its own `dist/agent-rules.md`, each marker owner ships a fallback `agent-rules.md` alongside SKILL.md.
 
 ## Skills
 
@@ -41,9 +41,10 @@ Guidance for the `reopt` CLI itself. The CLI is public on npm.
 
 | Skill | What it covers |
 | --- | --- |
-| [`reopt-cli`](./skills/reopt-cli/) | Baseline rules every other reopt skill loads first — auth (`login` / `status` / `logout`), global flags, MCP server, `config get/set`, exit codes, secret handling. Pins the shared `reopt/cli-agent-rules` block. |
+| [`reopt-cli`](./skills/reopt-cli/) | CLI sessions, workspace selection, CRM imports, MCP discovery and grants, global flags, exit codes and secret handling. Pins the shared `reopt/cli-agent-rules` block. |
 | [`reopt-brandapp`](./skills/reopt-brandapp/) | `brandapp list` / `link` / `unlink` / `doctor` / `term list`, project scaffolding via `init`, the offline `dev` + `seed` flow, and sandbox `env list/create/use/destroy`. |
 | [`reopt-eav`](./skills/reopt-eav/) | EAV schema lifecycle: `status` / `sync` / `pull` / `diff`, migration `plan` / `migrate` / `history` / `verify`, plus safe-mode and `--delete-orphans --force` guardrails. |
+| [`reopt-declarations`](./skills/reopt-declarations/) | Use a member session to compare and apply forms, app tables, Works pipelines and groups. Check inventory, limits and revisions before writes. |
 
 ### Brandapp SDK integration
 
@@ -52,7 +53,7 @@ For consumer projects that use `@reopt-ai/brandapp-sdk`. Runs **inside the consu
 | Skill | What it covers |
 | --- | --- |
 | [`brandapp-sdk-install`](./skills/brandapp-sdk-install/) | Pins `reopt/brandapp-sdk-agent-rules`, removes legacy registry overrides, sets up the env namespace + peers, and routes to the installed docs for Auth, EAV, subscription webhooks, Plans checkout, Files, logout, CMS, and errors. |
-| [`brandapp-sdk-review`](./skills/brandapp-sdk-review/) | Audit existing SDK usage. Lists anti-patterns across 10 categories (init / Auth / Error / Config / Schema / Perf / React / Webhook / Debug / CMS) with grep keys; routes the agent to the module's `docs/` for canonical fixes. |
+| [`brandapp-sdk-review`](./skills/brandapp-sdk-review/) | Audit existing SDK usage. Check credential isolation, phone login, EAV, React caches, AI usage, checkout, webhooks, content and platform clients against the installed stable or RC version. |
 
 ### Data SDK integration
 
@@ -61,29 +62,33 @@ For consumer projects that send browser and server analytics to reopt Data. Inte
 | Skill | What it covers |
 | --- | --- |
 | [`data-sdk-install`](./skills/data-sdk-install/) | Install or upgrade the public client/server suite. Next.js App Router first, including request-scoped identity, bootstrap, first-party ingest, consent, opt-in error tracking (exceptions, breadcrumbs, releases, source maps), and optional devtools. |
-| [`data-sdk-integration`](./skills/data-sdk-integration/) | Turn product journeys into a typed event contract, instrument browser and server outcomes, preserve consent/privacy, and verify complete funnels. Requires `data-sdk-install`. |
-| [`data-event-catalog`](./skills/data-event-catalog/) | Manage event/property specifications, catalogue and lock files, drift/conflicts, server synchronization, and generated types. Independent of SDK installation. |
+| [`data-sdk-integration`](./skills/data-sdk-integration/) | Turn product journeys into a typed event contract, instrument browser and server outcomes, preserve consent, forward native events, handle authorized visitor erasure and verify complete funnels. Requires `data-sdk-install`. |
+| [`data-event-catalog`](./skills/data-event-catalog/) | Manage event/property specifications, catalogue and lock files, drift/conflicts, server synchronization, generated types and code-managed measurement model releases. Independent of SDK installation. |
 | [`data-sdk-review`](./skills/data-sdk-review/) | Read-only audit of package versions, credential boundaries, Next.js proxy/bootstrap, identity, consent, delivery, error tracking, and devtool exposure. |
 
-### Workspace kit
+### Workspace apps
 
-For company sites built on `@reopt-ai/workspace-kit` — a copy of [`reopt-ai/reopt-enterprise`](https://github.com/reopt-ai/reopt-enterprise)'s `apps/starter`. The kit carries its own docs; this skill covers what happens **outside** the project.
+Use the SDK for workspace-wide apps and staff tools. Sites based on [the enterprise starter](https://github.com/reopt-ai/reopt-enterprise) also have a kit-specific deployment workflow.
 
 | Skill | What it covers |
 | --- | --- |
+| [`workspace-sdk-install`](./skills/workspace-sdk-install/) | Install the workspace SDK, configure delegated and machine clients, and route public forms, webhooks, orders, quotes, MCP and emulator tasks. |
 | [`workspace-kit-connect`](./skills/workspace-kit-connect/) | Take a site from dev mode to a real Reopt workspace: the workspace-app installation in the platform console (one production-domain input), the copyable settings block, the app's key, what each answer of the public-key address means, and the console's three connection states. |
 
 ### Package install / upgrade
 
-For consumer projects that use the `@reopt-ai/opt-*` component packages.
+Check the [compatibility matrix](./COMPATIBILITY.md) before combining opt-ui 4 with opt-shell 2.3.1, which depends on opt-ui 3.
 
 | Skill | What it covers |
 | --- | --- |
-| [`opt-ui-install`](./skills/opt-ui-install/) | Tailwind v4 + `OptThemeProvider` + optional app-frame CSS + Block CLI (`opt-cli block add/doctor`). |
-| [`opt-editor-install`](./skills/opt-editor-install/) | Editor component + recipes + 2.0 schema/data migration gate + optional AI streaming (`--with-ai`). |
-| [`opt-chat-install`](./skills/opt-chat-install/) | AI SDK 7 endpoint + Conversation scaffold, including the 1.1 native-form `PromptInput` contract. |
-| [`opt-datagrid-install`](./skills/opt-datagrid-install/) | Install / upgrade / migrate from glide-data-grid, ag-grid, react-data-grid, MUI DataGrid. |
+| [`opt-ui-install`](./skills/opt-ui-install/) | Tailwind v4, theme and app CSS, Block CLI snapshots and the opt-ui 4 migration. |
+| [`opt-editor-install`](./skills/opt-editor-install/) | Editor recipes, stored-document migration, server catalog and optional AI streaming (`--with-ai`). |
+| [`opt-chat-install`](./skills/opt-chat-install/) | AI SDK 7 chat, Eve sessions, structured parts, references and attachment handling. |
+| [`opt-datagrid-install`](./skills/opt-datagrid-install/) | Install or migrate grids, wire split rows and choose between AI-generated tables and streamed invalidations. |
 | [`opt-shell-install`](./skills/opt-shell-install/) | Product-frame layer (formerly opt-harness): workspace recipes, document-level policy, persisted preferences/shortcuts, adapters, and state boundaries. Required peer: opt-palette; optional adapter peers: opt-datagrid, opt-editor, opt-calendar. |
+| [`opt-deck-install`](./skills/opt-deck-install/) | Set up DeckEditor or DeckViewer, CanvasKit assets, headless checks and optional PowerPoint support. |
+| [`opt-workflow-install`](./skills/opt-workflow-install/) | Connect the workflow editor to persistence, run events, simulation and AI proposal review. |
+| [`opt-filemanager-install`](./skills/opt-filemanager-install/) | Wire a file connector, paged listing, expiring URLs and uploads that can survive navigation. |
 
 ## Choosing a skill
 
@@ -94,15 +99,17 @@ Two axes decide which skill applies:
 
 | You want to… | Use |
 | --- | --- |
-| Authenticate the CLI, set global flags, manage secrets | `reopt-cli` |
+| Authenticate the CLI, import customers or configure MCP | `reopt-cli` |
 | Link a directory to a brandapp, run the offline dev server, manage sandbox envs | `reopt-brandapp` |
-| Diff / sync / pull / migrate the EAV schema | `reopt-eav` |
+| Manage form drafts, table structure, Works boards or groups as code | `reopt-declarations` |
+| Wire a workspace app for staff, server or public form access | `workspace-sdk-install` |
+| Diff / sync / pull / migrate the Brandapp EAV schema | `reopt-eav` |
 | Add `@reopt-ai/brandapp-sdk` to a Next.js app for the first time | `brandapp-sdk-install` |
 | Audit an existing app's SDK usage for anti-patterns | `brandapp-sdk-review` |
 | Connect a workspace-kit site to a real Reopt workspace, or find why it cannot sign in | `workspace-kit-connect` |
 | Add reopt Data analytics to a consumer app | `data-sdk-install` |
 | Design and implement the product event layer after transport setup | `data-sdk-integration` |
-| Manage reopt Data event catalogue specifications and synchronization | `data-event-catalog` |
+| Manage a Data event catalogue or release a measurement model | `data-event-catalog` |
 | Audit an existing reopt Data SDK integration | `data-sdk-review` |
 | Adopt or upgrade an `opt-*` component package (incl. the `opt-shell` product frame) | the matching `opt-*-install` skill |
 

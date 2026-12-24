@@ -2,7 +2,7 @@
 
 Connect a workspace-kit site (a copy of `reopt-ai/reopt-enterprise`'s
 `apps/starter`) to a real Reopt workspace: the workspace-app installation in
-the platform console, the four identifiers, the app's key, and how to read
+the platform console, the environment-specific settings, the app's key, and how to read
 the console's connection states.
 
 ## Use when

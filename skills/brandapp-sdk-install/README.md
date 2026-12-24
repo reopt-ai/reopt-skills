@@ -1,9 +1,10 @@
 # brandapp-sdk-install
 
-Install public npm package `@reopt-ai/brandapp-sdk` in a consumer project: legacy registry cleanup, env, SDK instance, Better Auth, EAV schema, webhooks.
+Set up the public npm package `@reopt-ai/brandapp-sdk` in a customer-facing app. Check the installed release before choosing credentials or following an example.
 
 ## Use When
 
-- a Next.js project is adopting `@reopt-ai/brandapp-sdk` for the first time
-- OAuth, EAV, Files, or AI via the unified SDK needs scaffolding
+- a project is adopting `@reopt-ai/brandapp-sdk` for the first time
+- OAuth, EAV, Files, AI or hosted checkout needs scaffolding
+- a prerelease integration needs machine credentials, a remote adapter or phone login
 - CI or local dev needs an offline dev server (`REOPT_DEV_MODE`)

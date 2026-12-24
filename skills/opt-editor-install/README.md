@@ -5,5 +5,6 @@ Install or upgrade `@reopt-ai/opt-editor` in a consumer project. Generates the b
 ## Use When
 
 - setting up `@reopt-ai/opt-editor` for the first time (catalog + Editor component)
-- upgrading to opt-editor 2.0 and applying the runtime-schema import + stored-document migration gates
+- upgrading to opt-editor 2.x and applying the runtime-schema import + stored-document migration gates
 - adding AI streaming (`--with-ai`) to an existing editor
+- sharing a schema-only server catalog with AI route handlers or resolving Markdown and theme regressions

@@ -5,5 +5,6 @@ Install or upgrade the public reopt Data SDK suite in a consumer project. It pro
 ## Use when
 
 - adopting reopt Data tracking in an application
-- upgrading the client/server package pair
+- upgrading the independently versioned client and server packages
 - adding request-scoped server tracking, first-party ingest, consent, or SDK devtools
+- choosing server versions for native forwarding or visitor erasure (implementation via `data-sdk-integration`)

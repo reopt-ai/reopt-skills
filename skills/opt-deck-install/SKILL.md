@@ -1,0 +1,54 @@
+---
+name: opt-deck-install
+description: |
+  Install or upgrade @reopt-ai/opt-deck in a React app. Wire the CanvasKit assets, DeckEditor or DeckViewer, optional opt-deck-pptx, chart and grid adapters, or diagnose a blank deck canvas. Use for opt-deck integration and migration.
+target: "@reopt-ai/opt-deck"
+targetMinVersion: "1.0.0"
+---
+
+# opt-deck installation
+
+Read `node_modules/@reopt-ai/opt-deck/README.md` and the installed `package.json`. The package ships two guides under `docs/` and no `dist/docs/`.
+
+## Choose the scope
+
+- `/opt-deck-install` detects a new install or upgrade. For an existing app, inspect versions, imports, document storage, asset paths and registered formats first.
+- `/opt-deck-install --check` reports gaps and the proposed changes without editing files, installing packages or copying assets.
+- For a request limited to authoring a deck with an existing installation, read `docs/agent-authoring.md` directly and leave the host setup intact.
+
+## Pin agent rules
+
+For install or upgrade, use the consumer's `AGENTS.md`, falling back to `CLAUDE.md`. Use the package's `dist/agent-rules.md` if shipped, otherwise the skill's `agent-rules.md`. Insert the block once or replace its contents in place. Preserve everything outside it.
+
+```
+<!-- BEGIN:reopt/opt-deck-agent-rules -->
+…content from source…
+<!-- END:reopt/opt-deck-agent-rules -->
+```
+
+## Host setup
+
+1. Resolve public npm. If a legacy project override still routes this scope to GitHub Packages, remove only `@reopt-ai:registry=https://npm.pkg.github.com`. Preserve other settings and ask before changing user or global config.
+2. Use Node 20+, React and React DOM `^19.2.3`. Install `@reopt-ai/opt-deck` with the project's package manager. Import `@reopt-ai/opt-deck/styles.css` for the client editor or viewer. The package supplies scoped styles without Tailwind.
+3. Run the installed `opt-deck-assets public/deck-assets` bin during the host build. With no destination it writes into the package. Verify the public directory is dedicated to generated assets before copying. Serve CanvasKit JS, WASM, fonts and licenses together. For non-root deployments match `runtime.assetBaseUrl` to the served path.
+4. Choose the root for editing, `/viewer` for playback, `/server` for document validation and migration, or `/headless` for Node rendering. Back up stored v1 documents and dry-run migration before writing v2. In controlled mode adopt changes synchronously, then persist. Use an independent server version for concurrent saves.
+5. Add adapters only when requested. For PowerPoint install `@reopt-ai/opt-deck-pptx` and register `pptxFormat` in `fileFormats`. An export callback alone does not enable PowerPoint. For `/opt-charts` and `/opt-datagrid`, match the installed optional peer ranges. Deck 1.1 requires opt-charts `^1.11.0` and opt-datagrid `^1.10.1` when installed.
+6. Keep storage permissions, sharing, asset access and model credentials in the host. Enforce write permission server-side even with read-only UI. Check proposal scope and revision before applying AI edits.
+
+## Read by task
+
+| Task | Installed source |
+|---|---|
+| Asset paths, controlled state, read-only behavior, viewer | `README.md` §§ Install and host assets, View and present, plus `assets/README.md` |
+| Migration, persistence and concurrency | `README.md` §§ Document and commands, Storage, assets and sharing |
+| Charts and spreadsheets | `docs/opt-charts-coverage.md`, `README.md` §§ Custom elements and opt-charts, Spreadsheet tables with opt-datagrid |
+| AI integration or terminal authoring | `README.md` §§ Real AI integration, Without a browser, and `docs/agent-authoring.md` |
+| Exports, quality and PowerPoint limits | `README.md` § Files and exports, installed `@reopt-ai/opt-deck-pptx/README.md` §§ Direct conversion, Fidelity and limits |
+| Removed pre-release names, adapter changes and frame access | `CHANGELOG.md` §§ [1.0.0], [1.1.0] |
+
+## Verify
+
+- Type-check the host. Load the chosen surface and verify `data-od-render="ready"`. On error inspect the deployed asset responses, including fonts and WASM.
+- If TypeScript reports duplicate WebCodecs declarations, inspect ambient types pulled in through `mediabunny`. TypeScript 5.9 already includes these DOM declarations. Preserve required host globals when narrowing `compilerOptions.types`.
+- For editing, round-trip a disposable document through save, reload and undo. Test requested export formats separately and surface import warnings.
+- For headless use, run the installed `opt-deck validate <file>`, `opt-deck check <file>` and `opt-deck render <file> -o <temporary-folder>`. Review both the images and quality report. The check exits nonzero on findings even for a valid document.

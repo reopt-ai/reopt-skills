@@ -13,11 +13,22 @@ Each release is tagged `vX.Y.Z` in git; consumers can pin to a tag via the
 
 ### Added
 
+- `reopt-declarations` for [CLI 0.11.1](https://www.npmjs.com/package/@reopt-ai/cli/v/0.11.1). Manage forms, app tables, Works pipelines and groups with a member session. Check the deployment target, ownership, revisions and per-item results before retrying.
+- `workspace-sdk-install` for [workspace-sdk 0.1.0-rc.43](https://www.npmjs.com/package/@reopt-ai/workspace-sdk/v/0.1.0-rc.43). Covers entry-specific peers, staff and machine credentials, public forms, installed MCP reads, customer links, Bridge tickets and dev emulation.
+- `opt-deck-install` for [opt-deck 1.1.0](https://www.npmjs.com/package/@reopt-ai/opt-deck/v/1.1.0) and optional opt-deck-pptx 1.0.0, `opt-workflow-install` for [opt-workflow 0.1.4](https://www.npmjs.com/package/@reopt-ai/opt-workflow/v/0.1.4) and `opt-filemanager-install` for [opt-filemanager 0.3.0](https://www.npmjs.com/package/@reopt-ai/opt-filemanager/v/0.3.0).
+
 - Add `workspace-kit-connect` for sites built on `@reopt-ai/workspace-kit` (the `reopt-ai/reopt-enterprise` template): creating the workspace-app installation in the platform console, copying its identifiers, generating and storing the app's key, reading each answer of `/.well-known/reopt-client-jwks.json` (including the kit's `signing_key_not_configured` 404 body), and the console's three connection states (public key → machine token → staff sign-in). It states who does each step — the owner's console actions are never automated — and routes to the kit's `docs/deployment.md` and the workspace-sdk docs. No `target`: the kits are not on npm.
 
 - Add `data-event-catalog` for consumer-owned event/property specifications, catalogue synchronization, conflict recovery, and type generation. Route install/integration guidance and review remediation to the dedicated skill. The skill states the data-cli boundary (published `0.1.0` reads v1 files only; v2 files, `--with-types`, `--strict-properties` / `--strict-observed`, `--include-discovered` and partial-write recovery need `0.2.0`), names the two property scopes, and ships `metadata.json` / `README.md` like every other skill.
 
 ### Changed
+
+**Sibling repository review — 2026-12-24** ([compatibility and verification](./COMPATIBILITY.md))
+
+- CLI 0.8.1 → 0.11.1. Separate CRM reads, note writes, management and approval proposals. Check session health and workspace defaults, preview customer imports and account for policy-based linking. Update sandbox credential handling, dev binding and CLI-owned EAV execution. Route workspace app table changes through member commands because the platform refuses new `workspace:admin` grants to these apps.
+- Brandapp [4.6.0 stable](https://www.npmjs.com/package/@reopt-ai/brandapp-sdk/v/4.6.0) and [4.7.0-rc.40](https://www.npmjs.com/package/@reopt-ai/brandapp-sdk/v/4.7.0-rc.40). Keep app-wide service tokens server-side on both tracks. Gate phone auth, AI evaluation, typed EAV keys, query cache isolation, webhook claims and workspace SDK routes by installed version. Update kit checks for brand binding, per-app commands and inventory.
+- Data [server 0.10 → 0.12](https://www.npmjs.com/package/@reopt-ai/data-sdk-server/v/0.12.0) and [contract 0.17 → 0.19](https://www.npmjs.com/package/@reopt-ai/data-contract/v/0.19.0). Add forwarding, queue sizing, authorized visitor deletion, report migration, traffic exclusions and code-managed measurement models. Published data-cli 0.2.0 lacks the local model commands. Keep JSON and model ownership separate.
+- [opt-ui 3.0 → 4.1](https://www.npmjs.com/package/@reopt-ai/opt-ui/v/4.1.0) and opt-cli 1.4.4. Cover layout, component and theme migration, Block registry snapshots and nested UI versions. Update [shell 2.3.1](https://www.npmjs.com/package/@reopt-ai/opt-shell/v/2.3.1) navigation, selection and peer checks, [grid 1.11](https://www.npmjs.com/package/@reopt-ai/opt-datagrid/v/1.11.0) split rows and streaming, [editor 2.2](https://www.npmjs.com/package/@reopt-ai/opt-editor/v/2.2.0) server catalogs and [chat 2.3](https://www.npmjs.com/package/@reopt-ai/opt-chat/v/2.3.0) sessions, references and attachments.
 
 **Data credential handoff — 2026-11-08** (consumer agents kept asking other agent sessions to look up, mint or rotate reopt Data keys because the skills stopped at "connect an existing project")
 

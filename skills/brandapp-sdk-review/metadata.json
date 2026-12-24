@@ -2,7 +2,7 @@
   "version": "2.3.0",
   "organization": "reopt",
   "updatedAt": "2026-09-27",
-  "abstract": "Review consumer project code for @reopt-ai/brandapp-sdk usage anti-patterns and suggest improvements.",
+  "abstract": "Review @reopt-ai/brandapp-sdk integrations for customer isolation, authentication, EAV correctness, AI retries, query caching and safe webhook handling.",
   "references": [
     "https://github.com/reopt-ai/reopt-skills"
   ]

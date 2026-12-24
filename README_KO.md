@@ -29,7 +29,7 @@ npx skills add reopt-ai/reopt-skills/reopt-eav
 각 스킬은 두 가지 일을 합니다.
 
 1. **AGENTS.md 에 marker 블록을 박는다** — 컨슈머 프로젝트의 `AGENTS.md` (없으면 `CLAUDE.md`) 에 `<!-- BEGIN:reopt/<pkg>-agent-rules -->` … `<!-- END:reopt/<pkg>-agent-rules -->` 마커 사이에 모듈 가이드 블록을 추가합니다. 재설치나 버전 업그레이드 시 마커 사이만 교체되고 바깥 텍스트는 보존됩니다 (Next.js 16.2+ 가 쓰는 패턴과 동일).
-2. **모듈 docs 로 라우팅한다** — 각 `@reopt-ai/*` 패키지가 자기 docs 를 출판합니다 — `dist/docs/` (opt-ui / opt-datagrid / opt-editor), 최상위 `docs/` (brandapp-sdk), 또는 `README.md` / `shell-llms.txt` (cli, opt-chat, opt-shell). SKILL.md 는 API 표면을 복제하지 않고, "어떤 상황에 어느 docs 파일을 보라"는 라우팅만 제공합니다. 모듈 docs 는 설치된 버전에 핀 고정되지만, 스킬은 그렇지 않습니다.
+2. **모듈 docs 로 라우팅한다** — 각 `@reopt-ai/*` 패키지가 자기 docs 를 출판합니다 — `dist/docs/` (opt-ui / opt-datagrid / opt-editor), 최상위 `docs/` (brandapp-sdk, workspace-sdk, opt-deck), 또는 `README.md` / `shell-llms.txt` (cli, opt-chat, opt-shell). SKILL.md 는 API 표면을 복제하지 않고, "어떤 상황에 어느 docs 파일을 보라"는 라우팅만 제공합니다. 모듈 docs 는 설치된 버전에 핀 고정되지만, 스킬은 그렇지 않습니다.
 
 스킬에 남는 것은 모듈 안에 둘 수 없는 컨슈머 프로젝트 설정뿐입니다 — 레거시 레지스트리 설정 정리, env 네임스페이스 규칙, peer deps, requires 체인, 파괴적 변경 가드레일, 보안 규칙.
 
@@ -46,6 +46,7 @@ npx skills add reopt-ai/reopt-skills/reopt-eav
 | [`reopt-cli`](./skills/reopt-cli/) | 다른 reopt 스킬이 가장 먼저 로드하는 베이스라인 — auth(`login`/`status`/`logout`), 글로벌 플래그, MCP, `config get/set`, 종료 코드, 자격증명 처리 규칙. 공유되는 `reopt/cli-agent-rules` 블록을 박습니다. |
 | [`reopt-brandapp`](./skills/reopt-brandapp/) | `brandapp list` / `link` / `unlink` / `doctor` / `term list`, `init`을 통한 프로젝트 스캐폴딩, 오프라인 `dev` + `seed` 흐름, 샌드박스 `env list/create/use/destroy`. |
 | [`reopt-eav`](./skills/reopt-eav/) | EAV 스키마 라이프사이클 — `status` / `sync` / `pull` / `diff`, 마이그레이션 `plan` / `migrate` / `history` / `verify`, safe-mode와 `--delete-orphans --force` 가드레일. |
+| [`reopt-declarations`](./skills/reopt-declarations/) | `reopt form / table / pipeline / post-group / product-group` · `inventory` · `limits` · `diff` → `push --if-revision` |
 
 ### Brandapp SDK 통합
 
@@ -54,7 +55,7 @@ npx skills add reopt-ai/reopt-skills/reopt-eav
 | 스킬 | 다루는 내용 |
 | --- | --- |
 | [`brandapp-sdk-install`](./skills/brandapp-sdk-install/) | `reopt/brandapp-sdk-agent-rules` 블록을 박고 레거시 registry override를 제거한 뒤 env namespace + peer를 설정. Auth, EAV, 구독 webhook, Plans checkout, Files, logout, CMS, 오류 처리는 설치된 모듈 docs로 라우팅. |
-| [`brandapp-sdk-review`](./skills/brandapp-sdk-review/) | 기존 SDK 코드를 감사. 안티패턴을 10개 카테고리(init / Auth / Error / Config / Schema / Perf / React / Webhook / Debug / CMS)로 묶고 grep key 와 함께 나열, 정답 수정은 모듈 `docs/` 로 라우팅. |
+| [`brandapp-sdk-review`](./skills/brandapp-sdk-review/) | Auth · EAV · React Query · AI · Files · Webhooks · Platform API (stable / RC) |
 
 ### Data SDK 통합
 
@@ -63,6 +64,7 @@ npx skills add reopt-ai/reopt-skills/reopt-eav
 | 스킬 | 다루는 내용 |
 | --- | --- |
 | [`data-sdk-install`](./skills/data-sdk-install/) | 공개 client/server 제품군 설치·업그레이드. Next.js App Router를 우선 지원하며 요청 스코프 identity, bootstrap, first-party ingest, consent, 선택적 devtool을 연결합니다. |
+| [`data-sdk-integration`](./skills/data-sdk-integration/) | Typed events · consent · `forward()` · `deleteVisitors()` · funnel verification |
 | [`data-event-catalog`](./skills/data-event-catalog/) | 이벤트·속성 명세, 카탈로그·lock 파일, 서버 동기화, drift·충돌 복구, 생성 타입을 관리합니다. SDK 설치와 독립적으로 동작합니다. |
 | [`data-sdk-review`](./skills/data-sdk-review/) | package version, credential boundary, Next.js proxy/bootstrap, identity, consent, delivery, devtool 노출을 읽기 전용으로 감사합니다. |
 
@@ -72,6 +74,7 @@ npx skills add reopt-ai/reopt-skills/reopt-eav
 
 | 스킬 | 다루는 내용 |
 | --- | --- |
+| [`workspace-sdk-install`](./skills/workspace-sdk-install/) | `@reopt-ai/workspace-sdk` · `/connect` · `/machine` · `/forms` · `/installation` · MCP · `/testing` |
 | [`workspace-kit-connect`](./skills/workspace-kit-connect/) | 개발 모드로 돌던 사이트를 실제 리옵트 워크스페이스에 연결합니다 — 플랫폼 콘솔의 워크스페이스 앱 연동(운영 도메인 한 번 입력), 복사해 넣는 설정값 블록, 앱의 서명 키, 공개키 주소의 응답별 의미, 콘솔의 연결 상태 세 칸. |
 
 ### 패키지 설치 / 업그레이드
@@ -85,6 +88,9 @@ npx skills add reopt-ai/reopt-skills/reopt-eav
 | [`opt-chat-install`](./skills/opt-chat-install/) | AI SDK 7 엔드포인트 + Conversation 스캐폴드 + 1.1 native-form `PromptInput` 계약. |
 | [`opt-datagrid-install`](./skills/opt-datagrid-install/) | 설치 / 업그레이드 / glide-data-grid·ag-grid·react-data-grid·MUI DataGrid 에서의 마이그레이션. |
 | [`opt-shell-install`](./skills/opt-shell-install/) | 제품 프레임 레이어 (구 opt-harness): workspace 레시피, document-level policy, 저장되는 preference/shortcut, adapter, state boundary. 필수 peer: opt-palette; 선택 adapter peer: opt-datagrid·opt-editor·opt-calendar. |
+| [`opt-deck-install`](./skills/opt-deck-install/) | `DeckEditor` · `DeckViewer` · CanvasKit · `opt-deck-pptx` · headless rendering |
+| [`opt-workflow-install`](./skills/opt-workflow-install/) | `WorkflowEditor` · `WorkflowHost` · `/simulate` · AI proposal preview |
+| [`opt-filemanager-install`](./skills/opt-filemanager-install/) | `FileManager` · Brandapp Files · `nextCursor` · `refreshUrls` · `createFileManagerUploads` |
 
 ## 어떤 스킬을 골라야 하나
 

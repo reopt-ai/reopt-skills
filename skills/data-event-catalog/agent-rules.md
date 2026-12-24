@@ -1,8 +1,7 @@
-## reopt Data event catalogue
+## reopt Data event catalogue and measurement model
 
-- Use `data-event-catalog` for catalogue changes; the installed `@reopt-ai/data-cli/README.md` and `reopt-data event --help` define supported commands and file versions.
-- Treat `reopt-data.events.json` and its lock as a pair. Confirm file, project, API origin, and environment before remote reads or writes; keep credentials out of both files.
-- Review the diff before applying. Event removal archives it; omitted fields reset to defaults. Property omission semantics differ in v2; read the installed contract before editing.
-- Reconcile console conflicts without automatic force. Keep local edits when pull refuses them, and inspect partial writes before retrying.
-- Verify drift after sync and regenerate types after declaration changes. Generated types do not replace a runtime payload schema.
-- Remote writes need the organization key (CI/server only). Issuing a new one revokes every existing key, so never rotate to get one; without it, hand the file to the user for the console import (`/dashboard/<orgId>/<projectId>/events?panel=import`) and report CLI sync as not run.
+- Use `data-event-catalog`. Check the project's environment, origin, ID, files and ownership before a write. Keep the organization key in CI/server secrets. Issuing a new one revokes every existing key, so never rotate to get one.
+- For console-managed projects keep `reopt-data.events.json` and its lock together. Read the installed `@reopt-ai/data-cli/README.md` and `reopt-data event --help`. Review the diff, reconcile stale edits without automatic force, inspect partial writes before retrying, verify drift after sync, and regenerate types. Without a key, hand the file to the user for `/dashboard/<orgId>/<projectId>/events?panel=import` and report CLI sync as not run.
+- For code-managed projects or 409 `model_managed`, edit the TypeScript model. Never use an event push or console import as a workaround. See `@reopt-ai/data-contract/README.md` → “The measurement model” (0.18.0+). Published data-cli 0.2.0 lacks `model`. Use the installed contract's control client or a CLI that lists the commands.
+- The first release transfers ownership. Validate the whole manifest and dry-run against the current server hash. Re-plan on conflict. Only apply authorized changes, including any destructive removals. Omitted events archive while omitted properties stay untouched.
+- Mark only success events as conversions. Generated types leave unknown keys open and cannot validate runtime payloads.

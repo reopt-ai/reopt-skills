@@ -1,0 +1,10 @@
+{
+  "version": "2.3.0",
+  "organization": "reopt",
+  "updatedAt": "2026-12-24",
+  "abstract": "Review and apply member-managed resource declarations with the Reopt CLI. Shares the reopt/cli-agent-rules marker through reopt-cli.",
+  "references": [
+    "https://github.com/reopt-ai/reopt-skills",
+    "https://www.npmjs.com/package/@reopt-ai/cli"
+  ]
+}

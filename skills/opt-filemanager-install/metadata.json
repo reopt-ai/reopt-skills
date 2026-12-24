@@ -1,0 +1,10 @@
+{
+  "version": "2.3.0",
+  "organization": "reopt",
+  "updatedAt": "2026-12-24",
+  "abstract": "Install or upgrade opt-filemanager with connector-driven paging, signed preview links, server-side Brandapp authorization and optional cross-page uploads.",
+  "references": [
+    "https://github.com/reopt-ai/reopt-skills",
+    "https://www.npmjs.com/package/@reopt-ai/opt-filemanager"
+  ]
+}

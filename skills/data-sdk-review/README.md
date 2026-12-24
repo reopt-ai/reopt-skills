@@ -1,6 +1,6 @@
 # data-sdk-review
 
-Audit an existing reopt Data SDK integration without changing it. Findings cover package versions, runtime and credential boundaries, Next.js bootstrap/proxy behavior, identity, consent, delivery, and devtool exposure.
+Audit an existing reopt Data SDK integration without changing it. Findings cover package versions, runtime and credential boundaries, Next.js bootstrap/proxy behavior, identity, consent, delivery, gateway forwarding, visitor erasure, catalogue ownership and devtool exposure.
 
 ## Use when
 
