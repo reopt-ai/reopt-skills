@@ -16,7 +16,7 @@ The read-only [GitHub workflow](./.github/workflows/skills.yml) runs this sequen
 | `pnpm validate` | YAML, dependency cycles, compatibility rows, both README indexes, read-only modes, marker ownership, marker pairs and fallback equality |
 | `pnpm check:triggers` | English and Korean descriptions and request coverage, unique prompt IDs, unrelated requests |
 | `pnpm test:skills` | Offline regression tests, including invalid marker trees, CRLF, missing docs, broken exports and unexpected fixture changes |
-| `pnpm check:install` | Local `skills add` in separate disposable Codex, Cursor and Claude Code projects. Compares each installed SKILL.md and fallback byte for byte. The CLI excludes repository metadata. |
+| `pnpm check:install` | Local `skills add` in separate disposable Codex, Cursor and Claude Code projects. Checks a selected workflow with prerequisites, full installation and selective refresh. Verifies skill files, fallbacks, unrelated skills and the existing AGENTS.md byte for byte. The CLI excludes repository metadata. |
 | `pnpm check:drift` | Compare public npm `latest` and `next` tags to [reviewed versions](./scripts/packages.json) |
 | `pnpm check:docs` | Check concrete package-relative docs, README, changelog, shell guide, plugin and declaration paths against reviewed archives |
 | `pnpm check:compat` | Published minimum versions, selected binaries, export files, qualified imports, Reopt peers and known dependency combinations |

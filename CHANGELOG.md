@@ -29,6 +29,8 @@ Each release is tagged `vX.Y.Z` in git; consumers can pin to a tag via the
 
 ### Changed
 
+- Document the five workflows with prerequisites. Test selective installation and refresh in disposable Codex, Cursor and Claude Code projects.
+
 - Preserve the existing skill names. Route ambiguous tasks through the optional starting point and keep reviews, diagnosis, `--check` and `--dry-run` read-only across prerequisites.
 - Resolve rules from installed versions first. Keep fallbacks for older packages and distinguish Data project settings from the catalogue. Preserve the legacy analytics peer when the installed Brandapp entry requires it.
 - Validate both README indexes, marker ownership and matching pairs, shared rules, pinned versions, read-only guidance and dependency cycles. Maintainers now install dev dependencies on Node 24 before validation.

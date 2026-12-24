@@ -22,7 +22,15 @@ Or select a workflow and its prerequisites:
 npx skills add reopt-ai/reopt-skills --skill reopt-cli reopt-brandapp reopt-eav
 ```
 
-With `--skill`, select the listed prerequisites too. For instance, `reopt-customer` needs `reopt-cli` and `data-sdk-integration` needs `data-sdk-install`.
+When installing a subset, pass the prerequisites together with the requested skill. Use one row per workflow.
+
+| Workflow | Arguments for `npx skills add reopt-ai/reopt-skills` |
+| --- | --- |
+| Brandapp setup | `--skill reopt-cli reopt-brandapp` |
+| EAV | `--skill reopt-cli reopt-brandapp reopt-eav` |
+| CRM | `--skill reopt-cli reopt-customer` |
+| Resource declarations | `--skill reopt-cli reopt-declarations` |
+| Event instrumentation | `--skill data-sdk-install data-sdk-integration` |
 
 Browse the collection at [`skills.sh/reopt-ai/reopt-skills`](https://skills.sh/reopt-ai/reopt-skills).
 
