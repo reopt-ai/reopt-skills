@@ -103,7 +103,7 @@ Use the SDK for workspace-wide apps and staff tools. Sites based on [the enterpr
 
 ### Package install / upgrade
 
-Check the [compatibility matrix](./COMPATIBILITY.md) before combining opt-ui 4 with opt-shell 2.3.1, which depends on opt-ui 3.
+Check the [compatibility matrix](./COMPATIBILITY.md) before combining opt-ui 4 with opt-shell. Shell 2.4+ depends on opt-ui 4, while 2.3.1 depends on opt-ui 3. opt-datagrid 2 needs opt-shell 2.5+ or opt-deck 1.3+ when used with them.
 
 | Skill | What it covers |
 | --- | --- |

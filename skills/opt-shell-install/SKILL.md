@@ -47,9 +47,10 @@ Use the installed package's `dist/agent-rules.md` when present, otherwise this s
 
 1. **Public npm registry** — no token or scoped `.npmrc` entry is required. Inspect the project `.npmrc` and `npm config get @reopt-ai:registry`; if the scope still resolves to GitHub Packages, remove only the legacy project entry `@reopt-ai:registry=https://npm.pkg.github.com`. Preserve unrelated registry/auth settings, and ask before changing user/global npm config.
 
-2. **Runtime / peers** — Node 20+, React and React DOM 19 and required peer `@reopt-ai/opt-palette ^1.2.0`. Resolve these before wiring the host.
-   - opt-shell 2.3.1 depends directly on `@reopt-ai/opt-ui ^3.2.0`. For a single UI copy choose compatible 3.x. A host on 4.x gets a nested 3.x. Check provider and theme boundaries before upgrading. Never force incompatible majors via aliases or overrides.
-   - On 2.3.1 install adapter peers only as needed. Use `@reopt-ai/opt-shell/datagrid` with opt-datagrid `^1.10.1`, `/editor` with opt-editor `^2.2.0`, and `/calendar` with opt-calendar `^1.0.1`. Older 2.x releases have lower floors. Check the selected version's `package.json` even for already installed optional peers because npm rejects incompatible versions.
+2. **Runtime / peers** — Node 20+, React and React DOM 19 and required peer `@reopt-ai/opt-palette` (`^1.3.0` from 2.4, `^1.2.0` in 2.3). Upgrade it together with opt-shell. Palette 1.3 changes some colors in themes generated from a seed, so compare screenshots.
+   - opt-shell depends directly on opt-ui: `^4.2.0` from 2.4, `^3.2.0` in 2.3.1. A host on another range gets a second nested copy. For a single copy choose matching versions. Check provider and theme boundaries before upgrading. Never force incompatible majors via aliases or overrides.
+   - Install adapter peers only as needed. On 2.5 use `@reopt-ai/opt-shell/datagrid` with opt-datagrid `^1.12.0 || ^2.0.0`, `/editor` with opt-editor `^2.3.0`, and `/calendar` with opt-calendar `^1.1.0`. Before 2.5 the grid peer accepts only 1.x. Check the selected version's `package.json` even for already installed optional peers because npm rejects incompatible versions. Pass `ShellDataGridAdapter` a `getRowId` that returns a unique ID stored on the row, never its index. It is required with opt-datagrid 2.x.
+   - On 2.3 → 2.4+ tokens move from `<style data-harness-theme>` to the `[data-harness]` element, and a preset theme with `scope: "override"` now applies inside the shell. Read `CHANGELOG.md` § [2.4.0].
    - On 1.x → 2.x move all adapter imports from the root to those entries. The root and `/core` no longer need adapter peers, Next or Zod. `useShellEditorAI` uses the editor's root hook without the optional AI peers. `CHANGELOG.md` § [2.0.0] describes the move but still mentions an unavailable `/dev` entry.
 
 3. **App wiring** — properties of the consumer app:
@@ -72,7 +73,7 @@ opt-shell ships **no** `dist/docs/`. Route to `shell-llms.txt` (agent guide) and
 | Console top bar, shortcut help, read-only and sortable lists, grid height (2.1+) | `CHANGELOG.md` §§ [2.1.0] and [2.2.0], `dist/datagrid.d.ts` |
 | Router link slot and selected rows (2.2+) | `README.md` § Getting Started, `CHANGELOG.md` § [2.2.0] |
 | Secondary nav, icon rail, route links vs in-page tabs, right side panel (2.3+) | `CHANGELOG.md` § [2.3.0], `dist/index.d.ts` and `/meta` examples from 2.3.1 |
-| Authoring audit / scoring | `@reopt-ai/opt-cli/audit` and opt-cli `README.md` § Harness Contracts. opt-cli 1.4.4 needs Node 22.12+ and still peers on opt-shell `^1.0.0`. Local npm installs beside 2.x fail with ERESOLVE. A standalone npx invocation can also lack the shell peer. Report that limitation if the audit cannot run. |
+| Authoring audit / scoring | `@reopt-ai/opt-cli/audit` and opt-cli `README.md` § Harness Contracts. opt-cli needs Node 22.12+. Version 1.5.0 accepts opt-shell 1.x and 2.x. 1.4.4 peers on `^1.0.0`, so local npm installs beside 2.x fail with ERESOLVE. A standalone npx invocation can also lack the shell peer. Report that limitation if the audit cannot run. |
 | Breaking changes per version | `CHANGELOG.md` |
 
 For init, add the manifest, policy config and first workspace recipe. For upgrade, inspect the existing manifest, lockfile and adapter imports first. Keep the app's recipe and persisted preferences intact.

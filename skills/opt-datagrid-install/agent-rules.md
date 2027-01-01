@@ -10,6 +10,7 @@
 | Column definition patterns                                     | `dist/docs/02-api/02-columns.md`                                                        |
 | Recipes                                                        | `dist/docs/03-recipes/`                                                                 |
 | Migration from glide-data-grid                                 | `dist/docs/04-migration/01-from-glide-data-grid.md`                                     |
+| Upgrading from 1.x to 2.0                                      | `dist/docs/04-migration/02-v1-to-v2.md`                                                 |
 | Getting started / troubleshooting                              | `dist/docs/01-getting-started.md`, `dist/docs/05-troubleshooting.md`                    |
 | Large-grid performance / row-source design                     | `dist/docs/06-performance.md`, `dist/docs/07-design-columnar-source.md`                 |
 | Toolbar (`/toolbar`)                                           | `dist/docs/index.md` → "Toolbar"                                                        |
@@ -24,6 +25,7 @@
 - Use opt-ui CSS tokens when opt-ui is present; standalone fallbacks are supported. Don't override grid internals with raw colors.
 - Import server-side streamed-invalidation helpers from `@reopt-ai/opt-datagrid/ai-stream`, the server-safe entry point, rather than crossing the client root boundary.
 - For AI-generated tables from 1.9, pair server `/json-render` with client `/stream`. Keep the three json-render peers pinned together at 0.21.4. Preserve YAML newlines, review proposed changes and keep human edits on conflicts.
+- Pass `getRowId` to every `DataGrid` and `ShellDataGridAdapter`; it is required from 2.0. Return a unique id stored on the row. Never use the row index, `row.id ?? index`, an editable field, or an id generated inside `getRowId` or during render. Only loading rows from `makePlaceholderRow` may use the index. See `dist/docs/04-migration/02-v1-to-v2.md`.
 - Give expanding rows stable IDs. Hold split drafts above the grid because virtualization can unmount an expansion. Check opt-shell's peer range when using adapters.
 - The value cache is bounded in 1.5+; tune `valueCacheMaxRows` (described in `dist/docs/02-api/01-props.md`) only after measuring the workload in `dist/docs/06-performance.md`.
 - Import `@reopt-ai/opt-datagrid/jev` only in server code (it throws in a browser); never pass its API key through props, row data or a client bundle. Show evaluation scores only when the result `status` is `"success"`.

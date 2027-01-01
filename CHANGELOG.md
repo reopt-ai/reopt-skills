@@ -29,6 +29,9 @@ Each release is tagged `vX.Y.Z` in git; consumers can pin to a tag via the
 
 ### Changed
 
+- Cover [opt-datagrid 2.0.0](https://www.npmjs.com/package/@reopt-ai/opt-datagrid/v/2.0.0), which requires `getRowId` on every grid. `opt-datagrid-install`, `opt-shell-install` and `opt-design-review` ask for a unique, unchanging ID stored on the row, including on 1.x. Covers rows without IDs, IDs assigned later by the server, loading rows and migration from other grids.
+- Review [opt-shell 2.5.0](https://www.npmjs.com/package/@reopt-ai/opt-shell/v/2.5.0) and [opt-deck 1.3.0](https://www.npmjs.com/package/@reopt-ai/opt-deck/v/1.3.0), which accept opt-datagrid `^1.12.0 || ^2.0.0`, and the peers they need: [opt-editor 2.3.0](https://www.npmjs.com/package/@reopt-ai/opt-editor/v/2.3.0), [opt-calendar 1.1.0](https://www.npmjs.com/package/@reopt-ai/opt-calendar/v/1.1.0), [opt-charts 1.11.1](https://www.npmjs.com/package/@reopt-ai/opt-charts/v/1.11.1) and [opt-palette 1.3.0](https://www.npmjs.com/package/@reopt-ai/opt-palette/v/1.3.0). opt-shell 2.4+ depends on opt-ui 4. Sync the grid and shell fallback rules with the published packages.
+
 - Document the five workflows with prerequisites. Test selective installation and refresh in disposable Codex, Cursor and Claude Code projects.
 
 - Preserve the existing skill names. Route ambiguous tasks through the optional starting point and keep reviews, diagnosis, `--check` and `--dry-run` read-only across prerequisites.

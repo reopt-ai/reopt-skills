@@ -28,7 +28,7 @@ Read the package's `dist/agent-rules.md` when available, otherwise this skill's 
 2. Install `@reopt-ai/opt-calendar` with Node 20+ and React / React DOM 19. Import `@reopt-ai/opt-calendar/styles.css` once. Put interactive views behind the client boundary. Standalone calendars need no opt-ui, opt-palette or shell setup. In shell workspaces, check the installed adapter's peer range and use `@reopt-ai/opt-shell/calendar`.
 3. Distinguish the event view from booking. Public selectors need `bookingMode="public"` with a schedule and event type. The default full surface includes administration. Authorize writes and check slot availability again on the server before confirmation.
 4. Preserve stored CalendarSpec fields and IDs. Use offset-aware instants for timed events, date-only values for all-day events and local wall time with a schedule zone for availability. Check the built-in recurrence engine supports the requested rules.
-5. For remote calendars, keep the visible range, pending saves and aborts scoped to one calendar. For AI integration use `/server` for validation and handlers, `/ai-sdk` for the client hook. Add `ai >=7` for the handler and `zod >=3` for Zod-backed catalog entries only. Keep model credentials server-side and review generated patches before saving.
+5. For remote calendars, keep the visible range, pending saves and aborts scoped to one calendar. From 1.1 `Calendar` shows its own loading and error state with `remoteSource`, so remove a duplicate host indicator. For AI integration use `/server` for validation and handlers, `/ai-sdk` for the client hook. Add `ai >=7` for the handler and `zod >=3` for Zod-backed catalog entries only. Keep model credentials server-side and review generated patches before saving.
 
 ## Installed documentation
 
@@ -40,6 +40,7 @@ Read the files inside the resolved `@reopt-ai/opt-calendar` package.
 | Booking, remote events, accessibility and AI review | `README.md` §§ Booking selector and Production readiness checklist |
 | CalendarSpec, recurrence, timezone and remote source contracts | `dist/index.d.ts`, `dist/server.d.ts` |
 | Streaming patches and output token limits | `dist/ai-sdk.d.ts`, `dist/server.d.ts`, `CHANGELOG.md` § [1.0.1] |
+| Remote status, compact months, the view select and new message keys (1.1+) | `CHANGELOG.md` § [1.1.0] |
 
 ## Verify
 

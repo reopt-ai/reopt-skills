@@ -40,7 +40,7 @@ Use the installed package's `dist/agent-rules.md` when present, otherwise this s
 
 2. **Prereqs** — Node 20+, React and React DOM 19, Tailwind CSS v4. opt-cli 1.4.x needs Node 22.12+. From opt-ui 3.0 the root and ordinary entries need neither Next nor CodeMirror. Install Next 16+ only for `/next` and all six `@codemirror/*` peers at the installed package's ranges only for `/sql-editor`.
 
-   **Choose the major before installing.** opt-shell 2.3.1 and opt-devtool 1.0.2 depend on opt-ui `^3.2.0`. Use a compatible 3.x for a single copy. opt-workflow 0.1.4 depends on `^4.0.0`. Where both majors are needed, inspect the lockfile and test each provider, theme and overlay boundary. Do not force a single incompatible version via overrides.
+   **Choose the major before installing.** opt-shell 2.4+ and opt-devtool 1.1 depend on opt-ui `^4.2.0`, and opt-workflow 0.1.4 on `^4.0.0`. opt-shell 2.3.1 and opt-devtool 1.0.2 depend on `^3.2.0`, so an app staying on 3.x needs those for a single copy. Where both majors are needed, inspect the lockfile and test each provider, theme and overlay boundary. Do not force a single incompatible version via overrides.
 
 3. **App-shell wiring** — properties of the consumer app:
    - Tailwind CSS v4: `@import "tailwindcss";` then `@import "@reopt-ai/opt-ui/tailwind.css";` in the root stylesheet plus `@source "../node_modules/@reopt-ai/opt-ui/dist";` (relative to the CSS file) so Tailwind scans the package.

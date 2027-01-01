@@ -35,7 +35,7 @@ For installation or upgrade, use the package's `dist/agent-rules.md` when presen
 2. Use Node 20+, React and React DOM `^19.2.3`. Install `@reopt-ai/opt-deck` with the project's package manager. Import `@reopt-ai/opt-deck/styles.css` for the client editor or viewer. The package supplies scoped styles without Tailwind.
 3. Run the installed `opt-deck-assets public/deck-assets` bin during the host build. With no destination it writes into the package. Verify the public directory is dedicated to generated assets before copying. Serve CanvasKit JS, WASM, fonts and licenses together. For non-root deployments match `runtime.assetBaseUrl` to the served path.
 4. Choose the root for editing, `/viewer` for playback, `/server` for document validation and migration, or `/headless` for Node rendering. Back up stored v1 documents and dry-run migration before writing v2. In controlled mode adopt changes synchronously, then persist. Use an independent server version for concurrent saves.
-5. Add adapters only when requested. For PowerPoint install `@reopt-ai/opt-deck-pptx` and register `pptxFormat` in `fileFormats`. An export callback alone does not enable PowerPoint. For `/opt-charts` and `/opt-datagrid`, match the installed optional peer ranges. Deck 1.1 requires opt-charts `^1.11.0` and opt-datagrid `^1.10.1` when installed.
+5. Add adapters only when requested. For PowerPoint install `@reopt-ai/opt-deck-pptx` and register `pptxFormat` in `fileFormats`. An export callback alone does not enable PowerPoint. For `/opt-charts` and `/opt-datagrid`, match the installed optional peer ranges. Deck 1.3 requires opt-charts `^1.11.1` and opt-datagrid `^1.12.0 || ^2.0.0` when installed. Earlier releases accept only opt-datagrid 1.x.
 6. Keep storage permissions, sharing, asset access and model credentials in the host. Enforce write permission server-side even with read-only UI. Check proposal scope and revision before applying AI edits.
 
 ## Read by task
@@ -48,6 +48,7 @@ For installation or upgrade, use the package's `dist/agent-rules.md` when presen
 | AI integration or terminal authoring | `README.md` §§ Real AI integration, Without a browser, and `docs/agent-authoring.md` |
 | Exports, quality and PowerPoint limits | `README.md` § Files and exports, installed `@reopt-ai/opt-deck-pptx/README.md` §§ Direct conversion, Fidelity and limits |
 | Removed pre-release names, adapter changes and frame access | `CHANGELOG.md` §§ [1.0.0], [1.1.0] |
+| Dark chart backgrounds and chart labels on small slides (1.2+) | `CHANGELOG.md` § [1.2.0] |
 
 ## Verify
 

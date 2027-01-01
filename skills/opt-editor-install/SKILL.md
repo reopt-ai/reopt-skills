@@ -37,7 +37,7 @@ Use the installed package's `dist/agent-rules.md` when present, otherwise this s
 
 1. **Public npm registry** — no token or scoped `.npmrc` entry is required. Inspect the project `.npmrc` and `npm config get @reopt-ai:registry`; if the scope still resolves to GitHub Packages, remove only the legacy project entry `@reopt-ai:registry=https://npm.pkg.github.com`. Preserve unrelated registry/auth settings, and ask before changing user/global npm config.
 
-2. **Prereqs** — Node 20+, React and React DOM 19. Keep the host package manager. AI integration uses optional peers `ai >= 7` and `zod >= 3`; do not install them for a non-AI editor. Since 2.1 a client that needs only `useEditorAI` imports it from the package root without either peer. Check the installed opt-shell peer range. It rose from `^2.1.0` in 2.0 to `^2.2.0` in 2.3.
+2. **Prereqs** — Node 20+, React and React DOM 19. Keep the host package manager. AI integration uses optional peers `ai >= 7` and `zod >= 3`; do not install them for a non-AI editor. Since 2.1 a client that needs only `useEditorAI` imports it from the package root without either peer. Check the installed opt-shell peer range. It rose from `^2.1.0` in 2.0 to `^2.2.0` in 2.3 and `^2.3.0` in 2.4.
 
 3. **App wiring** — properties of the consumer app:
    - `import "@reopt-ai/opt-editor/styles.css"` at the app root.
@@ -58,6 +58,7 @@ Use the installed package's `dist/agent-rules.md` when present, otherwise this s
 | API (components, hooks, store, serialization, types) | `dist/docs/02-api/` |
 | AI streaming integration | `dist/docs/02-api/04-ai-stream.md`, `dist/docs/03-recipes/03-ai-streaming.md` |
 | Server-side catalogs for AI handlers, prompts and tools (2.2+) | `CHANGELOG.md` § [2.2.0] and `dist/server.d.ts`. The generated docs omit this entry's new catalog exports. |
+| Insert text at the caret or selection with `EditorHandle.insertText` (2.3+) | `CHANGELOG.md` § [2.3.0] and `dist/index.d.ts` |
 | Markdown imports and empty lists | `dist/docs/03-recipes/04-markdown.md`, `CHANGELOG.md` § [2.1.2] |
 | 2.0 canonical V2 storage migration | `README.md` § Input Contract (the one-shot source script itself is not published) |
 | High-level AI ops / agent-mode tools (EditorOperation, OperationCompiler) | `dist/docs/03-recipes/08-editor-operations.md` |
