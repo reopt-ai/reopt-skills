@@ -4,22 +4,22 @@
 
 ## Doc map
 
-| Task                                                                                                                     | Read                                                            |
-| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| Recipe decision tree, slot rules, policy                                                                                 | `shell-llms.txt`                                                |
-| Component / prop API, published exports (`.`, `./core`, `./meta`, `./datagrid`, `./editor`, `./calendar`)                | `README.md` + installed `package.json`                          |
-| Authoring audit / scoring                                                                                                | `@reopt-ai/opt-cli/audit`; `npx @reopt-ai/opt-cli harness check | test | doctor` |
-| Console and list grids (2.1), router links and selected rows (2.2), side panel, rail, subnavigation and route tabs (2.3) | `CHANGELOG.md` and the installed entry declarations             |
-| Breaking changes per version                                                                                             | `CHANGELOG.md`                                                  |
+| Task                                                                                                                     | Read                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Recipe decision tree, slot rules, policy                                                                                 | `shell-llms.txt`                                                                           |
+| Component / prop API, published exports (`.`, `./core`, `./meta`, `./datagrid`, `./editor`, `./calendar`)                | `README.md` + installed `package.json`                                                     |
+| Authoring audit / scoring                                                                                                | `@reopt-ai/opt-cli/audit`; `npx @reopt-ai/opt-cli harness check` (also `test` or `doctor`) |
+| Console and list grids (2.1), router links and selected rows (2.2), side panel, rail, subnavigation and route tabs (2.3) | `CHANGELOG.md` and the installed entry declarations                                        |
+| Breaking changes per version                                                                                             | `CHANGELOG.md`                                                                             |
 
 ## Hard rules
 
 - `@reopt-ai/opt-harness` was renamed to `@reopt-ai/opt-shell`; the `Harness*` components are now `*Workspace` / `Shell*`. Migrate the dependency before writing new code.
 - `@reopt-ai/*` installs from public npm — never add a GitHub Packages scope or token. Remove only the exact legacy project-level `@reopt-ai:registry=https://npm.pkg.github.com` entry; preserve unrelated registry/auth settings and ask before changing user/global npm config.
-- Use Node 20+, React and React DOM 19, and the required opt-palette `^1.2.0` peer. opt-shell 2.3.1 directly depends on opt-ui `^3.2.0`. A 4.x host gets a second copy. Check provider and theme boundaries.
-- From 2.0 import adapters through `@reopt-ai/opt-shell/datagrid`, `/editor` and `/calendar`. Check the installed manifest for peer ranges. In 2.3.1 they are opt-datagrid `^1.10.1`, opt-editor `^2.2.0` and opt-calendar `^1.0.1` respectively.
+- Use Node 20+, React and React DOM 19, and the required opt-palette peer. Read `dependencies` and `peerDependencies` in the installed `node_modules/@reopt-ai/opt-shell/package.json` for the supported ranges. opt-ui is a direct dependency: when the host's opt-ui falls outside that range, the package manager installs a second copy with its own theme and provider contexts. Keep one copy (`npm ls @reopt-ai/opt-ui`).
+- From 2.0 import adapters through `@reopt-ai/opt-shell/datagrid`, `/editor` and `/calendar`. Each needs its optional peer (opt-datagrid, opt-editor, opt-calendar) in the range the installed manifest gives.
 - With sortable grids use `onSelectedRowsChange` from 2.2. Selection indices refer to the displayed order. Use `ShellSectionTabs` for route links from 2.3 and opt-ui Tabs for panels on one screen.
-- Authoring checks live in opt-cli. opt-shell exports neither `/audit` nor `/dev`. opt-cli 1.4.4 peers on opt-shell `^1.0.0`, which conflicts with 2.x. A standalone CLI missing that peer cannot complete the harness audit.
+- Authoring checks live in opt-cli. opt-shell exports neither `/audit` nor `/dev`. The audit needs opt-shell as a peer of opt-cli. Check that the installed CLI's `peerDependencies` range covers your opt-shell and upgrade the CLI if it does not. A standalone CLI missing that peer cannot complete the harness audit.
 - Every workspace recipe requires `content`; all but `landing` also require `header` (`LandingWorkspace` still types `header` as required — pass `header={null}`). Other slots are recipe-specific.
 - Pick a recipe via the decision tree in `shell-llms.txt`; for full-viewport tools use `ShellFullscreenToolSurface`, not a workspace recipe.
 - `ShellProvider` 1.1 applies density/motion/text-scale/shortcut-hint policy on `<html>` by default; import opt-ui `app.css` so document policies have CSS effects. The motion default is `system`, not `reduced`.

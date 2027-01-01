@@ -38,6 +38,7 @@ Use the resolved opt-charts package. The visuals page in opt-ui 4.1 is empty.
 |---|---|
 | Styling, import paths and chart data | `README.md` §§ Install, Exports and Example |
 | Series labels, colors, legends and tooltip keys | `CHANGELOG.md` § [1.11.0], `README.md` § Toggle series with an accessible legend |
+| Pie legend payload types and legend payloads removed from other charts (1.11.1) | `CHANGELOG.md` § [1.11.1] |
 | Server time calculations and date presentation | `README.md` §§ Resolve time without React, Heatmap values and calendar dates, plus `dist/time.d.ts` |
 | Product shells, funnels and path flow | `dist/shells/index.d.ts`, `dist/visuals/index.d.ts` and `README.md` § Draw a journey as a path flow |
 | Slide editor integration | `README.md` § Use charts in opt-deck slides and `@reopt-ai/opt-deck/docs/opt-charts-coverage.md` |

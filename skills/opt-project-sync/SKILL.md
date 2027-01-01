@@ -14,7 +14,7 @@ Use `/opt-project-sync` for Creative page documents. For registry Blocks use `op
 
 - Default to read-only inspection. For an ambiguous “sync” request report drift and recommended direction by page. Do not infer permission to overwrite local edits or upload pages.
 - `--check` and `--dry-run` are read-only skill modes, even alongside write options. Never write files or markers, install dependencies, link, push or force. Use local evidence first. Only for an authorized remote comparison, run status or preview a pull with the installed CLI. The CLI itself supports `--dry-run` only on pull.
-- For missing tooling, report the version needed. On requested setup use public npm and Node 22.12+. opt-cli 1.4.4 has an optional opt-shell 1.x peer that conflicts with 2.x. Project commands do not need a shell installation. Avoid forced dependency overrides.
+- For missing tooling, report the version needed. On requested setup use public npm and Node 22.12+. opt-cli 1.4.4 has an optional opt-shell 1.x peer that conflicts with 2.x. Version 1.5.0 accepts both. Project commands do not need a shell installation. Avoid forced dependency overrides.
 
 ## Trust and credentials
 

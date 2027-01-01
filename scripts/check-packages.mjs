@@ -140,7 +140,7 @@ export function compatibility(skills, records) {
     }
   }
   const expected = [
-    ["opt-shell", "opt-ui", "^3.2.0", "3.3.0"],
+    ["opt-shell", "opt-ui", "^4.2.0", "4.2.0"],
     ["opt-workflow", "opt-ui", "^4.0.0", pins["opt-ui"].latest],
     ["data-sdk-client", "data-contract", "0.17.0"],
     ["data-cli", "data-contract", "0.17.0"],
