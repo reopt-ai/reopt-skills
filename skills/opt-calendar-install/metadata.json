@@ -1,0 +1,10 @@
+{
+  "version": "2.3.0",
+  "organization": "reopt",
+  "updatedAt": "2026-12-25",
+  "abstract": "Install opt-calendar, distinguish events from booking, and wire remote data and optional AI review.",
+  "references": [
+    "https://github.com/reopt-ai/reopt-skills",
+    "https://www.npmjs.com/package/@reopt-ai/opt-calendar"
+  ]
+}

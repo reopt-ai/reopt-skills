@@ -2,7 +2,7 @@
   "version": "2.3.0",
   "organization": "reopt",
   "updatedAt": "2026-09-27",
-  "abstract": "Baseline reopt CLI guidance — auth, global flags, secret handling. Pins the shared reopt/cli-agent-rules marker block consumed by reopt-brandapp and reopt-eav.",
+  "abstract": "Reopt CLI credentials, workspace targeting and shared agent rules. Routes CRM operations to reopt-customer and connector setup to reopt-mcp.",
   "references": [
     "https://github.com/reopt-ai/reopt-skills"
   ]

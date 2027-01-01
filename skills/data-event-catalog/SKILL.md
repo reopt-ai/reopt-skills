@@ -1,110 +1,98 @@
 ---
 name: data-event-catalog
 description: |
-  Manage a consumer project's reopt Data event catalogue as code: event and property metadata, JSON and lock files, drift, conflicts, synchronization, history, and generated TypeScript types. Use for "event catalogue", "event catalog spec", "reopt-data.events.json", "이벤트 카탈로그", "이벤트 명세 관리", "카탈로그 동기화". Product journey design and tracking call sites belong to data-sdk-integration.
+  Manage a consumer project's reopt Data catalogue or TypeScript measurement model, including event and property metadata, drift, lock files, generated types and model releases. Use for "event catalogue as code", "reopt-data event push", "reopt-data.events.json", "reopt-data model", "defineModel", "이벤트 타입 생성", "이벤트 카탈로그", "이벤트 명세 관리", "카탈로그 동기화", "측정 모델 배포". Product journey design and tracking call sites belong to data-sdk-integration.
 ---
 
-# reopt Data Event Catalogue
+# reopt Data event catalogue and measurement model
 
-Own the catalogue beside the consumer's code. SDK installation is not a
-prerequisite: a project can manage metadata without changing event delivery.
-Use `data-sdk-install` for transport setup and `data-sdk-integration` for
-measurement planning or instrumentation, only when that work is requested.
+Manage definitions independently of SDK installation. Route delivery to `data-sdk-install` and product
+instrumentation to `data-sdk-integration`. For project settings, keyed alerts and error rules use
+`data-project-config`. For existing event delivery failures use `data-sdk-diagnose`.
 
-## Establish the target and installed capabilities
+`--check` and `--dry-run` are read-only skill modes. Skip edits, marker writes, installs, scripts, API calls,
+pull, generation and apply. Report the local plan and carry these limits into linked skills.
 
-- Inspect existing catalogue files, locks, CLI configuration, package scripts,
-  and CI before introducing another source of truth. Preserve local edits.
-- Resolve `@reopt-ai/data-cli` in the consumer workspace (pnpm may not hoist it).
-  Read its installed README, especially "Event catalogue as code", and the
-  installed `reopt-data event --help` plus relevant subcommand help. Do not infer
-  published capabilities from the upstream source tree. Published `0.1.0`
-  (2026-08-30) reads only `version: 1` files and has no `--with-types`,
-  `--strict-properties` / `--strict-observed`, `--include-discovered` or
-  partial-write recovery; `0.2.0` (2026-10-25, contract `0.17.0`) has them all.
-  If installation is needed, use the project's package manager (Node 22+).
-- Confirm the API origin, environment, actual project ID, and catalogue file as
-  one target. Prefer an existing configuration; never invent a project ID or
-  rewrite the production file to point at a test project. Multiple projects need
-  explicit file/config selection supported by the installed CLI.
-- Remote operations use the CLI's documented credentials (normally an
-  organization key), not a browser write key. Keep credentials outside the
-  catalogue, lock, source control, output, and browser bundles.
-- The organization key comes from provisioning or an operator, not the project
-  console, and is shown once. Issuing another one revokes every existing key for
-  that organization at once. Never rotate to obtain a key, and never ask another
-  agent session for one — ask the user for the stored copy (CI/server only).
-  `reopt-data login` (data-cli `0.2.0`) grants account reads only; it does not
-  authorize catalogue writes.
-- Without a key, finish the file locally and hand it to the user to import in
-  the console at `/dashboard/<orgId>/<projectId>/events?panel=import` (accepts
-  v1 and v2 files; a project member's sign-in is enough). Choose **overwrite**
-  to apply every entry (**add missing** only creates absent events). Unlike
-  `push`, an import never archives events the file omits, and it does not update
-  the lock; refresh the lock with `event pull` once a key exists, and report CLI
-  sync and `verify` as not run until then.
+## Identify the owner before editing
+
+- Inspect repository config, scripts, CI, catalogue files and locks, and any model entry (`model.entry` or
+  `reopt-data/index.ts`). Preserve local edits. Confirm the API origin, environment, project ID, and file
+  together. Never invent IDs or repoint a production file at a test project.
+- Resolve dependencies in the consumer workspace. Read the installed `@reopt-ai/data-cli/README.md` and
+  `reopt-data --help` or `tools --json` before scripting it. The public CLI needs Node 22+. Its `definition`
+  commands manage settings, alerts and error rules separately.
+- **Code-managed** projects use the model workflow below. A catalogue write returning 409 with
+  `details.reason: "model_managed"` means switch workflows. Never force, retry the write, or use console import
+  to bypass ownership.
+- **Console-managed** projects can use JSON catalogue sync. Keep this workflow unless the user authorizes adopting
+  a whole measurement model.
+- Remote catalogue sync and model status/releases use the organization key in CI/server secrets. A write key or
+  `reopt-data login` (account reads) cannot authorize writes. Keep secrets out of tracked files, output, chat and browser
+  code. Provisioning shows the key once. Reissuing revokes every key in the organization. Never rotate to obtain
+  one or ask another agent session for it. Ask the user to configure the stored copy and finish available offline
+  work meanwhile.
 
 ## Persist consumer guidance
 
-For adoption/setup, prefer the installed CLI's `dist/agent-rules.md` if it ships
-one; otherwise use this skill's `agent-rules.md`. Place the rules inside
-`<!-- BEGIN:reopt/data-event-catalog-agent-rules -->` and
-`<!-- END:reopt/data-event-catalog-agent-rules -->` in the consumer's `AGENTS.md`
-(fallback `CLAUDE.md`). Replace only this block, preserve all surrounding text,
-and avoid duplicate blocks. Read-only inspection does not modify markers.
+For adoption, use `@reopt-ai/data-cli/dist/agent-rules.md` if present, else this skill's `agent-rules.md`.
+The CLI's separate `dist/project-config-agent-rules.md` belongs to `data-project-config`. Put catalogue rules
+inside `<!-- BEGIN:reopt/data-event-catalog-agent-rules -->` and
+`<!-- END:reopt/data-event-catalog-agent-rules -->` in the consumer's `AGENTS.md` (fallback `CLAUDE.md`, otherwise create `AGENTS.md`). Replace
+only this block, preserving surrounding text. Leave markers alone during read-only inspection. Stop and report malformed, nested or duplicate markers without editing.
 
-## Author and reconcile
+## Shared measurement rules
 
-1. Start from `event pull` for an existing server catalogue, or `event init` for
-   a new declaration. Inspect local changes before either command. Never use a
-   fresh partial file to silently take ownership of an existing full catalogue.
-2. Follow the installed file schema for supported fields and versions. Events
-   carry display metadata, status, conversion intent, and rollup dimensions;
-   v2 (data-cli `0.2.0`+) also declares `propertyType`, `description` and
-   `hidden` per property under `properties.event` / `properties.profile` — the
-   only two scopes. Properties are project-wide by scope/name, not per-event
-   schemas; `event pull` writes only curated ones unless `--include-discovered`.
-3. Keep names stable, reserve conversions for actual business outcomes, and
-   choose bounded dimensions for rollups. Avoid personal data in examples and
-   high-cardinality IDs, timestamps, or free text in rollup dimensions.
-   `conversion` marks a whole event — it cannot filter on a property — so an
-   outcome event that also records failures needs a success-only companion
-   event to carry the conversion. Mark diagnostic or delivery-health events
-   `status: "internal"`; metrics leave them out unless a query opts in.
-4. Review `event diff` and the non-applying `event push` plan. Explain creations,
-   updates, archives, server-side changes, and rollup rebuild implications.
-   Omitted event fields reset to defaults; removing an event archives it.
-   In v2, unmentioned properties remain untouched (and unreported unless
-   `--strict-properties` / `--strict-observed` is passed to `diff` / `verify`),
-   while omitted fields inside a declared property use defaults.
-5. Apply with `event push --apply` only within the user's authorized target and
-   scope; add `--yes` when the reviewed plan requires it. Existing authorization
-   suffices. If authorization is missing, finish the local files and plan before
-   asking about the concrete remote changes. A request to draft or inspect a
-   catalogue does not authorize a server write.
-6. A 409 signals a concurrent console edit. Preserve the local file and lock,
-   compare server history/current state, and reconcile before retrying. `pull`
-   can refuse unpushed edits; it is not a universal conflict-resolution command.
-   Never automatically force an overwrite. If v2 reports a partial write, inspect
-   the result and updated lock, re-diff, and retry only the remaining authorized
-   changes after resolving the failure; stop if the same failure repeats.
+Keep names stable and rollup dimensions bounded. Exclude personal data from examples and IDs, timestamps or free
+text from rollup dimensions. Conversion applies to an entire event and feeds insights. Give a mixed-result event a
+separate success-only conversion. Use `status: "internal"` for diagnostics. Review the plan against the selected
+target before any write. Drafting or inspecting definitions does not authorize applying them.
 
-## Types and verification
+## JSON catalogue
 
-- Use `event types` for generated declarations and connect them to the existing
-  typed `track()` wrapper when requested. `types` runs offline from the file;
-  v2 declarations type the values and a key the file never names stays
-  `unknown`. `--with-types` (`0.2.0`+, org key) adds the server's observed
-  property keys; the file's declared type still wins over the observation.
-- Catalogue types are not a complete payload validator: required fields, enums,
-  nested shapes, and per-event property membership need a separate consumer
-  contract. Do not promise runtime ingest rejection or strict unknown-key checks.
-- Keep the catalogue and lock together in version control; do not commit unless
-  requested. Regenerate types after edits and run the consumer's relevant type
-  check if generated declarations or their wrapper changed.
-- Run `event verify` against the selected target after sync; exit 8 means drift.
-  Add it to the consumer's existing CI when adopting a drift gate, accounting for
-  whether sync occurs before verification. Do not add automatic forced writes.
-- Report the target, changed files, plan/applied changes, verification outcome,
-  and any remote checks not run. Offline work without credentials is useful but
-  must not be reported as synchronized.
+Read “Event catalogue as code” in the installed CLI README and `event --help`. Public `0.1.0` reads v1 only. The
+v2 features and flags below need `0.2.0`+.
+
+1. Check local edits before `event pull` for existing catalogues or `event init` for new ones. A partial
+   declaration can archive unrelated events.
+2. Follow the installed schema. Omitted fields reset to defaults. Omitting an event archives it. In v2,
+   `properties.event` and `properties.profile` curate project-wide keys (`propertyType`, `description`,
+   `hidden`). Unmentioned properties stay untouched. Pull includes curated ones by default, plus discovered ones
+   with `--include-discovered`.
+3. Review `event diff` and the plan from `event push`, including archives and rollup rebuilds. Apply within
+   authorized scope using `event push --apply`, adding `--yes` when the reviewed plan requires it.
+4. For stale-entry 409s, preserve the file and lock, inspect current state and history, and reconcile before
+   retrying. Pull may refuse unpushed edits. Never auto-force. After a partial v2 write, inspect the updated lock
+   and re-diff. Retry only remaining authorized changes after resolving the cause. Stop on repeated failure.
+5. Without a key, hand the file to a project member for console import at
+   `/dashboard/<orgId>/<projectId>/events?panel=import` (v1/v2). **Overwrite** applies all entries. **Add
+   missing** only creates absent events. Import never archives omissions or updates the lock. Reconcile and
+   refresh via `event pull` once a key exists.
+6. Keep the file and lock together in version control. Regenerate `event types` offline and type-check any
+   wrapper. V2 declarations type known values. `--with-types` adds observed keys using the org key. File
+   declarations win. Unknown keys stay open. Enforce runtime payload requirements separately.
+7. Run `event verify` after sync or as a CI gate (exit 8 means drift). For v2 add `--strict-properties` for
+   omitted curated keys or `--strict-observed` for observed app keys to `diff` / `verify` as appropriate.
+
+## TypeScript measurement model
+
+Read `@reopt-ai/data-contract/README.md` → “The measurement model” and “Releases”. Use a direct contract
+dependency at `0.18.0`+ for `/model` and `/client`. Published data-cli `0.2.0` depends on contract `0.17.0` and
+has **no model commands**, even if a workspace build with that version has them.
+
+1. Extend the existing model. Preserve record keys and register referenced objects in `defineModel`. Use dynamic
+   v2 segments only. Parse the manifest with `parseModelManifest`, then run `checkModel` offline. Stop on errors.
+2. Use `control.getModelStatus` and plan `control.releaseModel` with `dryRun: true` and `expectedRelease` set to
+   the current server hash or `null` for the first release. Keep that baseline for apply. Re-plan on 409.
+3. Explain that the first release transfers ownership to code. One transaction replaces the whole model. Omitted
+   events archive, properties stay, and omitted model objects disappear. Removing model segments or custom events
+   (even existing console custom events) requires explicit authorization and `allowDestructive`. Never grant it
+   automatically.
+4. Only if installed help lists `model`, follow that CLI's README for `model check` / `model build`,
+   `model deploy` (plan before `--apply`) and `model status`. Plain `status` checks login. Checking
+   runs the model's code. Only load trusted entries. The workspace loader uses Node 22.18+ type stripping.
+   Serialize CI releases and avoid automatic rollback overrides.
+5. Verify the server release hash and report queued rebuilds separately. Stop treating JSON sync as a second
+   writer. Re-sending the current release is a no-op, so it cannot repair out-of-band edits.
+
+Report target, changed files, planned or applied changes, checks and omissions. Never report offline work as
+synchronized or commit without authorization.

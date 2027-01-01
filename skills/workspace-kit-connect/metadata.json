@@ -1,0 +1,10 @@
+{
+  "version": "2.3.0",
+  "organization": "reopt",
+  "updatedAt": "2026-11-30",
+  "abstract": "Connect a workspace-kit site to a real Reopt workspace: create the workspace-app installation in the platform console, copy its identifiers, publish the app's public key, and read the console's connection states. Routes to the kit's docs/deployment.md and workspace-sdk docs.",
+  "references": [
+    "https://github.com/reopt-ai/reopt-skills",
+    "https://github.com/reopt-ai/reopt-enterprise"
+  ]
+}

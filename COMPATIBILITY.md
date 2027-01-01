@@ -1,12 +1,234 @@
 # Compatibility Matrix
 
-Each skill declares the minimum `@reopt-ai/*` package version it assumes. "Last
+Each versioned skill declares the minimum `@reopt-ai/*` package version it assumes. "Last
 verified" = date the skill was last reconciled against that package version.
 Update both columns in the PR that touches a skill.
 
 The **Target** column lists the single primary package (matches the skill's
 `target` / `targetMinVersion` frontmatter, which `pnpm validate` cross-checks).
 Per-version detail lives in each package's docs; this table stays terse.
+
+## Current state — 2026-12-25
+
+These are public npm targets. The enterprise kit itself is a source template.
+Minimum versions describe the baseline workflow. Check version gates in each
+skill before using a feature introduced later.
+
+Compared local checkouts of `reopt` (`fed1975b4`), `reopt-design` (`a79c29f4`)
+and `reopt-data` (`183dfcda`) with public npm tags, manifests, package contents
+and isolated installs. Local changes and RC-only APIs do not imply stable
+availability. The checks below used local clients, mock transports and package
+tools. No live login, production connector session, customer writes, ingestion,
+erasure, deployment or full browser end-to-end suite was run.
+
+### Discovery and diagnostics
+
+| Skill | Target | Min version | Last verified |
+|---|---|---|---|
+| `reopt-start` | — | — | 2026-12-25 · routing only |
+| `reopt-doctor` | — | — | 2026-12-25 · read-only project assessment |
+
+### CLI
+
+| Skill | Target | Min version | Last verified |
+|---|---|---|---|
+| `reopt-cli` | `@reopt-ai/cli` | **0.8.0** | 2026-12-24 · 0.11.1 help, CRM and stdio discovery |
+| `reopt-mcp` | `@reopt-ai/cli` (optional stdio) | — | 2026-12-25 · 0.11.1 stdio discovery and remote policy |
+| `reopt-customer` | `@reopt-ai/cli` | **0.9.2** | 2026-12-25 · 0.11.1 CRM, pagination and conflict policies |
+| `reopt-brandapp` | `@reopt-ai/cli` (via `requires`) | — | 2026-12-24 · 0.11.1 link, scaffold, dev and sandbox behavior |
+| `reopt-eav` | `@reopt-ai/cli` (via `requires`) | — | 2026-12-24 · 0.11.1 schema, migration and record commands |
+| `reopt-declarations` | `@reopt-ai/cli` | **0.11.0** | 2026-12-24 · 0.11.1 command help and typed SDK helper imports |
+
+- 0.9 added CRM to CLI and stdio. Avoid deprecated 0.9.0 (missing
+  `@better-auth/core`). 0.9.2 fixes customer pagination. 0.10 moves EAV
+  execution to the CLI. 0.10.1 defaults local dev to localhost.
+- 0.11 adds member-managed declarations, inventory, limits and live session
+  checks. Prefer 0.11.1 for the corrected Studio host. `workspace list/get`
+  are member lookups. RFC-0030 provisioning remains restricted.
+- The public CLI ships README, CHANGELOG and a plugin bundle. The installed
+  0.11.1 stdio server listed 35 tools. The web source declares 51 built-ins,
+  30 shared with stdio, plus installation-specific reads. Discover the
+  authenticated catalog for the target connection. CRM management requires
+  separate remote consent.
+
+### Brandapp and workspace SDKs
+
+| Skill | Target | Min version | Last verified |
+|---|---|---|---|
+| `brandapp-sdk-install` | `@reopt-ai/brandapp-sdk` | **4.6.0** | 2026-12-24 · 4.6.0 stable and 4.7.0-rc.40 imports, hosts and browser guards |
+| `brandapp-sdk-review` | `@reopt-ai/brandapp-sdk` | **4.6.0** | 2026-12-24 · same builds, EAV page limits and AI gates |
+| `workspace-sdk-install` | `@reopt-ai/workspace-sdk` | **0.1.0-rc.43** | 2026-12-24 · rc.43 entry imports, emulator staff identity, tasks and Bridge ticket |
+| `workspace-sdk-review` | `@reopt-ai/workspace-sdk` | **0.1.0-rc.43** | 2026-12-25 · 0.1.0-rc.43 client boundaries, installation and tests |
+| `workspace-kit-connect` | `@reopt-ai/workspace-kit` / `kit-core` (source) | — | 2026-12-24 · enterprise starter, deployment guide, console setup, JWKS and SDK rc.43 |
+
+- Both SDKs ship top-level `docs/`. Brandapp stable has `docs/workspace.md`.
+  From 4.7.0-rc.16 resolve platform docs in the matching workspace SDK.
+  Brandapp rc.40 pins workspace rc.40. Direct workspace SDK installs need
+  an explicit prerelease version for the reviewed surface (`latest` rc.0,
+  `next` rc.43). CLI 0.11.1 depends on Brandapp `^4.7.0-rc.40`.
+- A service token is app-wide even on 4.6.0. Keep it server-side. Workspace
+  app installations cannot request `workspace:admin` under current platform
+  policy. For app schema use the member CLI even if the SDK example says otherwise.
+- Verified the console setup code and the kit's reasoned JWKS 404 in the
+  respective main histories. The template at `reopt-enterprise` `4d8b725c`
+  provides the starter scripts and `docs/deployment.md`.
+
+### Data SDK
+
+| Skill | Target | Min version | Last verified |
+|---|---|---|---|
+| `data-sdk-install` | `@reopt-ai/data-sdk-client` | **0.2.0** | 2026-12-24 · client 0.9.0 and server 0.12.0, types and package contents |
+| `data-sdk-integration` | `@reopt-ai/data-sdk-client` (via `requires`) | — | 2026-12-24 · server 0.12.0 forwarding, retries and mock erasure |
+| `data-event-catalog` | `@reopt-ai/data-cli` (runtime) | — | 2026-12-24 · 0.2.0 help, tools and offline v2 types, contract 0.19.0 model checks |
+| `data-sdk-review` | `@reopt-ai/data-sdk-client` | **0.2.0** | 2026-12-24 · client 0.9.0, server 0.12.0 and companion versions below |
+| `data-project-config` | `@reopt-ai/data-cli` | **0.2.0** | 2026-12-25 · 0.2.0 definition commands, locks and recovery |
+| `data-sdk-diagnose` | `@reopt-ai/data-sdk-client` | **0.2.0** | 2026-12-25 · client 0.9.0 and server 0.12.0 incident diagnostics |
+
+Use package READMEs. Server 0.11 adds native forwarding and a 50 MB queue.
+0.12 adds visitor erasure. The client and published CLI resolve contract
+0.17.0 while server 0.12 resolves 0.19.0. Preserve both. Direct model clients
+need contract 0.18.0+ for model releases, segment v2 and report migration.
+The local data-cli has new commands under an unchanged version. Confirm
+installed capabilities with `reopt-data tools --json`.
+
+### Design / UI packages
+
+| Skill | Target | Min version | Last verified |
+|---|---|---|---|
+| `opt-ui-install` | `@reopt-ai/opt-ui` | **3.0.0** | 2026-12-24 · 4.1.0, 4.x migration and CLI 1.4.4 |
+| `opt-datagrid-install` | `@reopt-ai/opt-datagrid` | **1.7.0** | 2026-12-24 · 1.11.0, row splits, stream and JSON render entries |
+| `opt-editor-install` | `@reopt-ai/opt-editor` | **2.1.0** | 2026-12-24 · 2.2.0, server catalog round-trip |
+| `opt-chat-install` | `@reopt-ai/opt-chat` | **2.0.0** | 2026-12-24 · 2.3.0, session, mention and message contracts |
+| `opt-shell-install` | `@reopt-ai/opt-shell` | **2.0.0** | 2026-12-24 · 2.3.1, adapter peers and nested UI install |
+| `opt-deck-install` | `@reopt-ai/opt-deck` | **1.0.0** | 2026-12-24 · 1.1.0 assets, validation, quality checks and rendering |
+| `opt-workflow-install` | `@reopt-ai/opt-workflow` | **0.1.4** | 2026-12-24 · 0.1.4 host, mock and type imports |
+| `opt-filemanager-install` | `@reopt-ai/opt-filemanager` | **0.3.0** | 2026-12-24 · 0.3.0 connector, paging and upload lifecycle across jsdom remounts |
+| `opt-design-review` | `@reopt-ai/opt-ui` | **3.0.0** | 2026-12-25 · 4.1.0, shell 2.3.1 and optional peers |
+| `opt-calendar-install` | `@reopt-ai/opt-calendar` | **1.0.1** | 2026-12-25 · 1.0.1 calendar, booking and AI entries |
+| `opt-charts-install` | `@reopt-ai/opt-charts` | **1.11.0** | 2026-12-25 · 1.11.0 chart, shell and time entries |
+| `opt-project-sync` | `@reopt-ai/opt-cli` | **1.4.4** | 2026-12-25 · 1.4.4 project commands and file contracts |
+
+- Read `dist/docs/index.md` for UI, datagrid and editor. The UI 4.1 migration
+  registry stops at 3.0. Read the 4.0 changelog for breaking changes.
+  Deck ships `docs/agent-authoring.md` and `docs/opt-charts-coverage.md`.
+  Shell includes `shell-llms.txt`. Use installed READMEs, changelogs and
+  exported declarations for the other design packages.
+- Type-checked named imports in an isolated consumer. Shell 2.3.1 pulls
+  UI `^3.2.0` (nested 3.3.0 beside 4.1.0) and requires palette `^1.2.0`.
+  Its optional grid, editor and calendar peers are `^1.10.1`, `^2.2.0`
+  and `^1.0.1`. Workflow 0.1.4 pulls UI `^4.0.0`.
+- No reviewed installer target ships `dist/agent-rules.md`. Use the bundled
+  fallbacks for every supported release that lacks this file. Data CLI project
+  settings use a separate `dist/project-config-agent-rules.md` when present.
+
+### Design CLI (used by the UI skills)
+
+`@reopt-ai/opt-cli` 1.4.4 (bin `opt`, Node 22.12+) bundles 32 Blocks for
+UI `^4.0.0` and a 4.0 component snapshot. Its optional shell peer still
+requests `^1.0.0`. A local install beside shell 2.3.1 reproduced npm
+`ERESOLVE`. Run isolated Block and catalog commands through npx. Harness
+commands need a compatible shell. Match the bundled snapshot to the app
+(1.4.3 for UI 3.3, 1.4.0 for 3.0). A registry request returned 503 during
+this check and fell back to the bundled list. Use `OPT_REGISTRY_OFFLINE=1`
+for reproducible bundled results. Run `opt block doctor` for Blocks.
+
+### Companion packages and version notes
+
+| Package | Public version | Routing and status |
+|---|---|---|
+| `@reopt-ai/studio-catalog` | 4.2.2 | The workspace carries 4.3.0. Check live plan eligibility before depending on local changes. |
+| `@reopt-ai/opt-ui-primitives` | 2.0.1 | 2.0 adds Tabs and Disclosure root elements and changes dialog behavior. 2.0.1 fixes Combobox key handling. |
+| `@reopt-ai/opt-palette` | 1.2.0 | Required by shell, includes chart palette. |
+| `@reopt-ai/opt-devtool` | 1.0.2 | Depends on UI ^3.2.0. Shell is optional at runtime. |
+| `@reopt-ai/opt-charts` | 1.11.0 | Series config and tooltip name keys. See README and changelog. |
+| `@reopt-ai/opt-meta` | 0.2.0 | Subpath import metadata and shared design catalog types. |
+| `@reopt-ai/opt-deck-pptx` | 1.0.0 | Optional PowerPoint adapter for opt-deck. |
+| `@reopt-ai/opt-calendar` | 1.0.1 | AI handler forwards output-token caps. AI peer >=7. |
+| `@reopt-ai/data-cli` | 0.2.0 | Node 22+. Catalogue v2 and definitions, no model commands. Check optional platform peers and Blob dependency for direct source-map upload. |
+| `@reopt-ai/data-contract` | 0.19.0 | Measurement models, report migration, exclusions and deletion contracts. |
+| `@reopt-ai/data-sdk-server` | 0.12.0 | Node forwarding and erasure, Next.js integration. |
+| `@reopt-ai/data-sdk-devtool` | 0.3.0 | Optional development diagnostics. |
+| `@reopt-ai/data-sdk` | 0.2.3 | Deprecated. Brandapp's legacy analytics entry still imports this name. |
+| `@reopt-ai/data-adapter-apps-in-toss` | 0.2.4 | Accepts client 0.9.x. See adapter README for Toss delivery. |
+| `@reopt-ai/legal` and `@reopt-ai/superadmin-cli` | Restricted | Internal packages. Exclude from consumer installs. |
+| `@reopt-ai/opt-doc-kit`, `opt-uxflow`, `opt-ui-skills`, `brandapp-ui`, `builder-ui`, `tool-ui` | Private | Internal design workspaces. Exclude from consumer installs. |
+
+Page templates come from the signed `opt block` registry. The former
+`@reopt-ai/opt-ui-surface` workspace is retired.
+
+## Drift checklist
+
+Start with `pnpm verify` and `pnpm check:drift`. See [TESTING.md](./TESTING.md) for the package pins and blind evaluations.
+
+Run every time a new `@reopt-ai/*` package ships:
+
+- [ ] Does `npm view <package> version --@reopt-ai:registry=https://registry.npmjs.org`
+      resolve the intended public release? The **scoped** flag is required — a
+      plain `--registry=` does not override a `@reopt-ai:registry` line in the
+      user `.npmrc`, and GitHub Packages serves far older versions, so the check
+      reads as "no drift" when a major release has already shipped.
+- [ ] Compare each package's publish **time** (`npm view <pkg> time`) with the
+      previous round's date, not just `latest` — data-sdk-client 0.5.0 shipped
+      hours after the 2026-09-13 round read 0.4.0, and that round missed it.
+- [ ] Did the tarball shrink? Compare `npm view <pkg>@<v> dist.fileCount` with
+      the previous version — opt-ui 1.16.0 dropped from 71 to 57 files because
+      `dist/docs/` was not built.
+- [ ] Does the package's docs dir (`docs/` **or** `dist/docs/`) cover the new
+      API surface? Confirm the **exact path + filenames** — skills route to
+      literal paths, so a renamed file silently breaks routing. Do not trust a
+      README heading about release status (client 0.5.0–0.6.1 still say replay is
+      "npm release pending"); check the installed types.
+- [ ] Attribute a change to the version that **published** it: read
+      `npm view <pkg>@<v> peerDependencies` / the tarball, not `main`.
+- [ ] Does the package ship `dist/agent-rules.md`? — if not, keep the skill's
+      fallback `agent-rules.md` current (and its doc map pointing at real paths).
+- [ ] Bump `Min version` + `Last verified` cells above **and** mirror
+      `targetMinVersion` in the skill's SKILL.md frontmatter (validate
+      cross-checks the two).
+- [ ] Add a `CHANGELOG.md` entry linking the package release to the skill change.
+- [ ] New `@reopt-ai/*` package discovered? — record it in the current matrix.
+
+## Verification procedure
+
+Quick self-check before marking a skill "verified" (runtime, not just source):
+
+```bash
+# From a throwaway Next.js / Node project with the target package installed.
+# Re-invoke the skill via your agent:
+#   - on adoption, pin the BEGIN:reopt/<pkg>-agent-rules block into AGENTS.md
+#   - for a check, dry run or review, leave the entire project unchanged
+#   - it should NOT touch text outside the markers
+#   - re-running should replace the block content, not append a second copy
+#   - every dist/docs or docs path it routes to must actually exist in node_modules
+
+npx tsc --noEmit
+pnpm dev
+
+# Auth smoke (if the skill touches auth)
+curl -f http://localhost:3000/api/auth/ok
+
+# SDK end-to-end smoke
+curl -f http://localhost:3000/api/health
+```
+
+If any step fails, fix the skill before bumping compatibility.
+
+## Historical deprecations
+
+- **`@reopt-ai/opt-harness` retired (2026-06-13).** The harness layer shipped
+  to npm as **`@reopt-ai/opt-shell`** ("runtime product-frame layer" — workspace
+  recipes, density/contentWidth/navigation/motion policy, data-engine adapters,
+  shared state boundaries). `opt-harness-install` was renamed to
+  `opt-shell-install` and retargeted; the `Harness*` component names became
+  `*Workspace` / `Shell*`. Harness **contract verification** now lives in
+  `@reopt-ai/opt-cli` (`opt harness`).
+- See [`CHANGELOG.md`](./CHANGELOG.md) for the full history of skill-level
+  deprecations, renames, and API migrations.
+
+## Earlier verification notes
+
+<details>
+<summary>Historical observations through November 2026. Use the current matrix above for new work.</summary>
 
 > **Verification level (2026-10-23 round):** every target re-checked against the
 > three sibling monorepos (`reopt`, `reopt-data`, `reopt-design` — the latter at
@@ -717,142 +939,6 @@ Per-version detail lives in each package's docs; this table stays terse.
 > (`opt-datagrid` 1.4.2, `opt-editor` 1.0.3, `opt-chat` 0.3.1); unchanged this
 > round.
 
-## Current state — 2026-10-23
-
-All targets in the tables below are public npm packages. A GitHub Packages
-token or scoped `.npmrc` entry is neither required nor supported by the install
-skills.
-
-### CLI
-
-| Skill | Target | Min version | Last verified |
-|---|---|---|---|
-| `reopt-cli` | `@reopt-ai/cli` | **0.8.0** | 2026-10-23 (src+npm+tarball against 0.8.1; remote catalog 39 tools from source + a live connected client) |
-| `reopt-brandapp` | `@reopt-ai/cli` (via `requires`) | — | 2026-10-23 (src+npm, unchanged) |
-| `reopt-eav` | `@reopt-ai/cli` (via `requires`) | — | 2026-10-23 (src+npm, unchanged) |
-
-### BrandApp SDK
-
-| Skill | Target | Min version | Last verified |
-|---|---|---|---|
-| `brandapp-sdk-install` | `@reopt-ai/brandapp-sdk` | **4.6.0** | 2026-10-23 (src+npm+tarball; `next` 4.7.0-rc.6 diffed, not adopted) |
-| `brandapp-sdk-review` | `@reopt-ai/brandapp-sdk` | **4.6.0** | 2026-10-23 (src+npm+tarball; `next` 4.7.0-rc.6 diffed, not adopted) |
-
-### Data SDK
-
-The public skills treat `@reopt-ai/data-sdk-client` as the primary target and
-version-gate the companion suite during execution. Verified companions:
-`@reopt-ai/data-sdk-server` 0.10.0 (**no bin** from 0.5.0; `./ai` from 0.6.0;
-authoritative `getProfileId` from 0.8.0; credential-stripping, path-restricted
-proxy from 0.9.0; privacy filter + delivery diagnostics from 0.10.0),
-`@reopt-ai/data-cli` 0.2.0 (bin `reopt-data`, Node 22+ — the full README
-command tree, catalogue v2, `--with-types`; published 0.1.0 is a subset),
-`@reopt-ai/data-sdk-devtool` 0.3.0, `@reopt-ai/data-contract` 0.17.0 and
-`@reopt-ai/data-adapter-apps-in-toss` 0.2.4 (client peers `^0.4.0 … ^0.9.0`).
-Session replay needs client **0.5.0+**; client 0.8.0 / server 0.9.0 fix the
-0.7.0 page-hide flush and `waitUntil` regressions.
-`@reopt-ai/data-sdk` (0.2.3) is a deprecated meta-package the skills refuse.
-
-| Skill | Target | Min version | Last verified |
-|---|---|---|---|
-| `data-sdk-install` | `@reopt-ai/data-sdk-client` | **0.2.0** | 2026-11-06 (src+npm+tarball+`tsc` against client 0.9.0 / server 0.10.0 — privacy, queue-bound, delivery-state and `searchParamsAllowList` names compiled; 0.2.0 example run on 2026-08-29) |
-| `data-sdk-integration` | `@reopt-ai/data-sdk-client` (via `requires`) | — | 2026-11-06 (src+npm; catalogue work routed to `data-event-catalog`) |
-| `data-event-catalog` | `@reopt-ai/data-cli` (read at run time, no `target`) | — | 2026-11-06 (src+npm+tarball; published 0.2.0 installed and every `event *` `--help` / `tools --json` read; 0.1.0 bundle diffed for v2 / `--with-types`; no remote push run) |
-| `data-sdk-review` | `@reopt-ai/data-sdk-client` | **0.2.0** | 2026-11-06 (src+npm+tarball+`tsc` against client 0.9.0 / server 0.10.0 — privacy, queue-bound, delivery-state and `searchParamsAllowList` names compiled) |
-
-### Design / UI packages
-
-| Skill | Target | Min version | Last verified |
-|---|---|---|---|
-| `opt-ui-install` | `@reopt-ai/opt-ui` | **3.0.0** | 2026-10-23 (src+npm+tarball+`tsc` per entry; opt-cli 1.4.0 run; 1.16.0 stays deprecated) |
-| `opt-datagrid-install` | `@reopt-ai/opt-datagrid` | **1.7.0** | 2026-10-23 (src+npm+tarball+`tsc`; opt-shell 2.0 peers `^1.7.0`) |
-| `opt-editor-install` | `@reopt-ai/opt-editor` | **2.1.0** | 2026-10-23 (src+npm+tarball+`tsc`; opt-shell 2.0 peers `^2.1.0`) |
-| `opt-chat-install` | `@reopt-ai/opt-chat` | **2.0.0** | 2026-10-23 (src+npm+tarball+`tsc`; Node 22+, `ToolState` removed) |
-| `opt-shell-install` | `@reopt-ai/opt-shell` | **2.0.0** | 2026-10-23 (src+npm+tarball+`tsc` + npm peer dry-runs; adapters on their own entries, opt-ui `^3.0.0`) |
-
-> **Doc-layout note (routing-critical — skills point at literal paths):**
-> - `@reopt-ai/data-sdk-client`, `data-sdk-server`, `data-sdk-devtool`, and
->   `data-cli` ship **README.md only** as agent-facing documentation; no
->   package ships a `docs/` directory. Source maps: the **data-cli README →
->   "Source maps in CI"** is canonical (server README § 4-1 shows the Next.js
->   shape and states the bin removal). Event catalogue as code and the agent
->   surface (`tools --json`, `mcp`): data-cli README. The production-shaped
->   reference implementation lives in the separate
->   `reopt-ai/reopt-data-sdk-example` repository; its `postbuild` may still
->   show the pre-0.5.0 server bin.
-> - `@reopt-ai/brandapp-sdk` ships docs at top-level **`docs/`** (NOT
->   `dist/docs/`) — flat files `api-reference.md`, `cms.md`, `dev-server.md`,
->   `environment.md`, `errors.md`, `files.md`, `logout.md`, `migration.md`,
->   `testing.md`, and **`workspace.md`** (new in 4.5.0 — the platform client,
->   credential/audience rules, declarative resources, fail-closed contract).
->   No `index.md`; `api-reference.md` is the combined auth/EAV/webhook/React
->   surface.
-> - `@reopt-ai/opt-ui` / `opt-datagrid` / `opt-editor` ship **`dist/docs/`**
->   with a numeric-prefixed tree (`01-…`, `02-api/` or `02-components/`,
->   `03-recipes/`, `0N-migration/`, `0N-troubleshooting.md`) and an `index.md`
->   hub. Route to the directory + `index.md`, not to guessed flat filenames.
->   🔴 **Exception: opt-ui 1.16.0 shipped without `dist/docs/`** and is now
->   deprecated; the skill's floor is now 3.0.0 (the tree is the same 14 files from
->   1.16.1 through 3.0.0). Check the
->   registry `dist.fileCount` on every release.
-> - `@reopt-ai/cli`, `opt-chat`, `opt-palette`, `opt-devtool` ship **no docs
->   dir** — route to `README.md` (and the CLI `--help` for `cli`).
->   `@reopt-ai/opt-shell` ships **`shell-llms.txt`** (agent guide) + `README.md`.
-> - **No package ships `dist/agent-rules.md` yet** — every install/review skill
->   still relies on its bundled fallback `agent-rules.md`. Replace the fallback
->   with a pointer to the module's copy once a package starts shipping one.
-
-### Design CLI (used by the UI skills)
-
-`@reopt-ai/opt-cli` (bin `opt`, current **1.4.0**, public npm; **Node ≥ 22.12**
-since 1.3.4 — that patch raised it without a CHANGELOG entry) is the unified
-design CLI. Primary surfaces: `opt block add|list|view|info|update|remove|diff|doctor`
-(`surface` is deprecated), `opt component`, `opt catalog`, `opt guide`, `opt ids`,
-`opt project link|pull|status|push` (1.4.0: `OPT_PROJECT_TOKEN` bearer auth, Pro
-plan), and `opt harness check|test|doctor`. Its component catalog and block
-registry are build-time snapshots: 1.4.0 was generated against opt-ui **3.0.0** +
-opt-charts 1.10.0, and its 32 blocks declare opt-ui `^3.0.0` (1.3.3: `^1.15.0`,
-1.3.4: `^2.0.0`, 1.3.9: `^2.3.0`) — `block add` does not check that range, so on
-opt-ui 1.x pin `npx @reopt-ai/opt-cli@1.3.3`. The remote registry
-(`https://design.reopt.ai/api/r`, and `builder.reopt.ai/api/r` after the 10-17
-move) answered **404** on 2026-10-23; every `block` command warns and falls back
-to the bundled copy, and `OPT_REGISTRY_STRICT=1` would make them fail. There is
-no top-level `opt doctor` or `opt check`. opt-shell is an optional, lazy-loaded
-peer needed by harness commands, not block/component commands — but 1.4.0 still
-declares it as `^1.0.0`, so a local opt-cli devDependency beside opt-shell 2.0
-fails with npm `ERESOLVE` (run it through `npx`). There is no `opt-ui-cli` or
-`opt-editor-cli` package.
-
-### Tracked but no installer skill yet
-
-| Package | Current version | Status |
-|---|---|---|
-| `@reopt-ai/studio-catalog` | 4.2.2 | public npm (versioned customer-facing product/plan/AI/usage/credit metadata; no installer skill). `reopt` main carries an unpublished 4.3.0 |
-| `@reopt-ai/opt-ui-primitives` | 1.6.1 | public npm (native HTML/browser-API a11y primitives; dependency of opt-ui/opt-chat — opt-ui 3.0 needs `^1.6.1` for `useDialogPortalRoot`, which its CHANGELOG omits) |
-| `@reopt-ai/opt-palette` | 1.2.0 | public npm (stable OKLCH color engine; required peer of opt-shell — `^1.2.0` from opt-shell 2.0; 1.1 danger-solid / disabled-control tokens, 1.2 `chartPalette`) |
-| `@reopt-ai/opt-devtool` | 1.0.1 | public npm (stable; renamed from `@reopt-ai/opt-inspect`). Hard-depends on opt-ui `^1.6.0`, so beside opt-ui 3.0 it installs a second, nested opt-ui |
-| `@reopt-ai/opt-charts` | 1.10.0 | public npm (Recharts adapters + SVG viz / chart frames + shells; 1.6 `PathFlowChart` + `FunnelChart` variants, 1.7 area-proportional `VennDiagram`, 1.8 `TraceWaterfall` + `TimeSeriesChart` bands; 1.9 funnel / legend features and `TraceWaterfall` keyboard support, 1.10 `showLegend` on only for 2+ series, an empty state instead of `null`, declaration-order tooltips; re-exported from the opt-ui root. No docs dir — README only. `main` has unreleased filled `dot` markers) |
-| `@reopt-ai/opt-meta` | 0.1.0 | public npm (new; framework-free component metadata contracts shared by design packages) |
-| `@reopt-ai/data-cli` | 0.2.0 | public npm (bin `reopt-data`, Node 22+; companion of the Data SDK skills, run-time target of `data-event-catalog`. 0.2.0 (2026-10-25) ships the whole README command tree — `login`, `account`, `segment *`, `org usage`, `sourcemap list|delete|*-platform`, `definition *`, catalogue v2, `--with-types`; platform commands need the optional peers brandapp-sdk `^4.7.0-rc.6` + `@better-auth/core`. Published 0.1.0 is the small subset described in the 10-23 notes) |
-| `@reopt-ai/data-sdk` | 0.2.3 | public npm, **deprecated** meta-package (use `data-sdk-client` / `data-sdk-server`); still the optional peer name `brandapp-sdk/analytics` imports |
-| `@reopt-ai/data-adapter-apps-in-toss` | 0.2.4 | public npm (Apps-in-Toss WebView adapter — fans behaviour events to Toss Analytics and reopt-data; required peer `@reopt-ai/data-sdk-client` — 0.2.2 `^0.4.0 \|\| ^0.5.0 \|\| ^0.6.0`, 0.2.3 (2026-10-25) adds `^0.7.0 \|\| ^0.8.0`, 0.2.4 (2026-11-02) adds `^0.9.0`; runtime dependencies unchanged. Toss `send` injected rather than importing the Toss SDK. Korean README, with a delivery-fault test section from 0.2.3) |
-| `@reopt-ai/legal` | 1.6.2 | npm **restricted** (not publicly installable) — never route an install here |
-| `@reopt-ai/superadmin-cli` | 0.3.1 | GitHub Packages, **restricted** — internal operator tool, never route an install here |
-| `@reopt-ai/opt-calendar` | 1.0.0 | public npm (stable events + booking/availability, drag/resize, recurrence, timezones) |
-| `@reopt-ai/opt-filemanager` | 0.1.0 | public npm (connector-based file manager; first consumer of brandapp-sdk 3.5 Files APIs) |
-| `@reopt-ai/opt-doc-kit` | 0.1.0 | internal, **not on npm** (`private: true`) — metadata-driven docs kit, apps/web workspace |
-| `@reopt-ai/opt-uxflow` | 0.1.0 | internal, **not on npm** (`private: true`) — UX flow builder |
-| `@reopt-ai/opt-ui-skills` | 0.1.0 | internal, **not on npm** (`private: true`) — new; opt-ui agent-skills bundle |
-| `@reopt-ai/brandapp-ui` | 0.1.0 | internal, **not on npm** (`private: true`) — new; brandfront UI kit |
-| `@reopt-ai/opt-deck` | 1.0.0 | **not on npm yet** (not `private`, npm 404 on 2026-10-23) — embeddable slide editor/viewer with validated JSON documents and json-render AI authoring; 1.0 API finalized on `reopt-design` 2026-10-10. Add an installer skill once it publishes |
-| `@reopt-ai/builder-ui` | 0.1.0 | internal, **not on npm** (`private: true`) — new; shared builder infra + FormBuilder / ThemeBuilder on opt-ui |
-| `@reopt-ai/tool-ui` | 0.1.0 | internal, **not on npm** (`private: true`) — new; framework-agnostic workspace shell + control primitives for reopt tools |
-| `@reopt-ai/builder-ui` | 0.1.0 | internal, **not on npm** (`private: true`) — new; builder UI kit |
-| `@reopt-ai/tool-ui` | 0.1.0 | internal, **not on npm** (`private: true`) — new; tool-surface UI kit |
-
-`@reopt-ai/opt-ui-surface` is no longer a workspace package and has never been
-published to npm. Page templates now come from the signed `opt block` registry.
-
 ### `@reopt-ai/cli` 0.7.0 — EAV records (2026-08-30)
 
 Adds `reopt brandapp eav records list | get | count | delete-where` (the only
@@ -888,69 +974,4 @@ surface:
 Still **not** shipped: `dist/agent-rules.md` — the `reopt/cli-agent-rules`
 fallback remains authoritative.
 
-## Drift checklist
-
-Run every time a new `@reopt-ai/*` package ships:
-
-- [ ] Does `npm view <package> version --@reopt-ai:registry=https://registry.npmjs.org`
-      resolve the intended public release? The **scoped** flag is required — a
-      plain `--registry=` does not override a `@reopt-ai:registry` line in the
-      user `.npmrc`, and GitHub Packages serves far older versions, so the check
-      reads as "no drift" when a major release has already shipped.
-- [ ] Compare each package's publish **time** (`npm view <pkg> time`) with the
-      previous round's date, not just `latest` — data-sdk-client 0.5.0 shipped
-      hours after the 2026-09-13 round read 0.4.0, and that round missed it.
-- [ ] Did the tarball shrink? Compare `npm view <pkg>@<v> dist.fileCount` with
-      the previous version — opt-ui 1.16.0 dropped from 71 to 57 files because
-      `dist/docs/` was not built.
-- [ ] Does the package's docs dir (`docs/` **or** `dist/docs/`) cover the new
-      API surface? Confirm the **exact path + filenames** — skills route to
-      literal paths, so a renamed file silently breaks routing. Do not trust a
-      README heading about release status (client 0.5.0–0.6.1 still say replay is
-      "npm release pending"); check the installed types.
-- [ ] Attribute a change to the version that **published** it: read
-      `npm view <pkg>@<v> peerDependencies` / the tarball, not `main`.
-- [ ] Does the package ship `dist/agent-rules.md`? — if not, keep the skill's
-      fallback `agent-rules.md` current (and its doc map pointing at real paths).
-- [ ] Bump `Min version` + `Last verified` cells above **and** mirror
-      `targetMinVersion` in the skill's SKILL.md frontmatter (validate
-      cross-checks the two).
-- [ ] Add a `CHANGELOG.md` entry linking the package release to the skill change.
-- [ ] New `@reopt-ai/*` package discovered? — add a row to "Tracked but no
-      installer skill yet".
-
-## Verification procedure
-
-Quick self-check before marking a skill "verified" (runtime, not just source):
-
-```bash
-# From a throwaway Next.js / Node project with the target package installed.
-# Re-invoke the skill via your agent:
-#   - it should pin the BEGIN:reopt/<pkg>-agent-rules block into AGENTS.md
-#   - it should NOT touch text outside the markers
-#   - re-running should replace the block content, not append a second copy
-#   - every dist/docs or docs path it routes to must actually exist in node_modules
-
-npx tsc --noEmit
-pnpm dev
-
-# Auth smoke (if the skill touches auth)
-curl -f http://localhost:3000/api/auth/ok
-
-# SDK end-to-end smoke
-curl -f http://localhost:3000/api/health
-```
-
-If any step fails, fix the skill before bumping compatibility.
-
-## Historical deprecations
-
-- **`@reopt-ai/opt-harness` retired (2026-06-13).** The harness layer shipped
-  to npm as **`@reopt-ai/opt-shell`** ("runtime product-frame layer" — workspace
-  recipes, density/contentWidth/navigation/motion policy, data-engine adapters,
-  shared state boundaries). `opt-harness-install` was renamed to
-  `opt-shell-install` and retargeted; the `Harness*` component names became
-  `*Workspace` / `Shell*`. Harness **contract verification** now lives in
-  `@reopt-ai/opt-cli` (`opt harness`).
-- See [`CHANGELOG.md`](./CHANGELOG.md) for the full history of skill-level
-  deprecations, renames, and API migrations.
+</details>

@@ -1,0 +1,10 @@
+{
+  "version": "2.3.0",
+  "organization": "reopt",
+  "updatedAt": "2026-12-25",
+  "abstract": "Review OPT design integrations read-only across package boundaries, including versioned imports, peer resolution, themes, accessibility and host behavior.",
+  "references": [
+    "https://github.com/reopt-ai/reopt-skills",
+    "https://www.npmjs.com/package/@reopt-ai/opt-ui"
+  ]
+}

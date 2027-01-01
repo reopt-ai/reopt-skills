@@ -1,0 +1,10 @@
+{
+  "version": "2.3.0",
+  "organization": "reopt",
+  "updatedAt": "2026-12-24",
+  "abstract": "Install the workspace SDK and route workspace app authentication, domain clients, public forms and testing to versioned documentation.",
+  "references": [
+    "https://github.com/reopt-ai/reopt-skills",
+    "https://www.npmjs.com/package/@reopt-ai/workspace-sdk"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "version": "2.3.0",
+  "organization": "reopt",
+  "updatedAt": "2026-12-24",
+  "abstract": "Install or upgrade opt-deck, wire self-hosted assets and optional PowerPoint support, and verify the host integration.",
+  "references": [
+    "https://github.com/reopt-ai/reopt-skills",
+    "https://www.npmjs.com/package/@reopt-ai/opt-deck"
+  ]
+}

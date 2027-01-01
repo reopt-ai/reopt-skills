@@ -1,18 +1,18 @@
 ---
 name: opt-ui-install
 description: |
-  Install or upgrade @reopt-ai/opt-ui in a consumer project, wire app.css, or add a Block/Surface page template. Auto-branches by current install state. Triggers on "opt-ui install", "opt-ui init", "opt-ui setup", "opt-ui upgrade", "opt-ui update", "opt-ui app.css", "opt-ui block", "opt-cli block add", "opt-ui surface", "add Surface", "SQL query workspace", "CriteriaBuilder", "session replay player".
+  Install, migrate or upgrade @reopt-ai/opt-ui, set up Tailwind v4, OptThemeProvider and app.css, or add a Block or Surface with opt-cli. Includes opt-ui 4 migrations, SQL workspaces and replay. Triggers include "opt-ui 설치", "리옵트 UI 테마 설정", "opt-ui 블록 추가", "opt-ui 4 마이그레이션".
 target: "@reopt-ai/opt-ui"
 targetMinVersion: "3.0.0"
 ---
 
 # opt-ui Install
 
-> This is NOT the opt-ui you know. Read `node_modules/@reopt-ai/opt-ui/dist/docs/` before writing code. **1.16.0 is deprecated** — it was published without that directory. A 1.x project upgrades to 3.0.0 (two import moves — Step 2, item 4).
+**Read-only mode** applies to `--check`, `--dry-run` and analysis-only requests, even alongside write options. Inspect local files and report gaps, planned changes and unverified checks. Do not write files or markers, install packages, run generators or contact services. Stop before applying setup or verification steps.
 
-## When to apply
+For requested changes, edit only the selected app and preserve unrelated work. Keep troubleshooting and examples scoped to the request.
 
-Consumer project depends on `@reopt-ai/opt-ui`. Triggers: "install", "init", "setup", "upgrade", "update", "surface", "add Surface". Never use `packages/opt-ui/src/...` paths in consumer code — monorepo-internal.
+Inspect the installed package and lockfile before choosing a target. Read `node_modules/@reopt-ai/opt-ui/dist/docs/` and the target package's `CHANGELOG.md`. Never import monorepo source paths.
 
 ## Invocation
 
@@ -24,9 +24,9 @@ Consumer project depends on `@reopt-ai/opt-ui`. Triggers: "install", "init", "se
 /opt-ui-install --dry-run        # Analyze only
 ```
 
-## Step 1 — Pin agent rules into AGENTS.md / CLAUDE.md
+## Pin rules during installation or upgrade
 
-Source: the module's own agent-rules file once it ships one (`@reopt-ai/opt-ui` does not, as of 3.0.0). Fallback: `agent-rules.md` bundled with this skill. Wrap content between:
+Use the installed package's `dist/agent-rules.md` when present, otherwise this skill's `agent-rules.md`. Prefer the consumer's `AGENTS.md`, fall back to `CLAUDE.md`, and create `AGENTS.md` only if neither exists. Insert once or replace only the block contents. Preserve outside text and report malformed or duplicate markers without rewriting them.
 
 ```
 <!-- BEGIN:reopt/opt-ui-agent-rules -->
@@ -34,62 +34,56 @@ Source: the module's own agent-rules file once it ships one (`@reopt-ai/opt-ui` 
 <!-- END:reopt/opt-ui-agent-rules -->
 ```
 
-**Idempotent:** replace only between markers. Never touch outside.
-
-## Step 2 — Consumer-side setup (this skill owns; docs cannot)
+## Consumer setup
 
 1. **Public npm registry** — no token or scoped `.npmrc` entry is required. Inspect the project `.npmrc` and `npm config get @reopt-ai:registry`; if the scope still resolves to GitHub Packages, remove only the legacy project entry `@reopt-ai:registry=https://npm.pkg.github.com`. Preserve unrelated registry/auth settings, and ask before changing user/global npm config.
 
-2. **Prereqs** — Node 20+ (opt-cli ≥ 1.3.4 needs Node 22.12+), React 19+, Tailwind CSS v4. bun or npm. From 3.0 optional peers sit behind their own entries: `next` (`>=16.0.0`) only for `@reopt-ai/opt-ui/next` (`SidebarNav`, `RouteFocusManager`), and the six `@codemirror/*` packages (`commands ^6.11.1` supplies undo/redo and line numbers) only for `@reopt-ai/opt-ui/sql-editor`. The root, `./core`, `./shells`, `./visuals` and `./query` resolve with neither installed, and since 2.0 the types no longer reference CodeMirror, so `skipLibCheck: false` works. On 1.x the root and `./shells` import `next/*` and `import()` CodeMirror, which webpack / Turbopack resolve at build time — upgrade rather than work around it.
+2. **Prereqs** — Node 20+, React and React DOM 19, Tailwind CSS v4. opt-cli 1.4.x needs Node 22.12+. From opt-ui 3.0 the root and ordinary entries need neither Next nor CodeMirror. Install Next 16+ only for `/next` and all six `@codemirror/*` peers at the installed package's ranges only for `/sql-editor`.
+
+   **Choose the major before installing.** opt-shell 2.3.1 and opt-devtool 1.0.2 depend on opt-ui `^3.2.0`. Use a compatible 3.x for a single copy. opt-workflow 0.1.4 depends on `^4.0.0`. Where both majors are needed, inspect the lockfile and test each provider, theme and overlay boundary. Do not force a single incompatible version via overrides.
 
 3. **App-shell wiring** — properties of the consumer app:
    - Tailwind CSS v4: `@import "tailwindcss";` then `@import "@reopt-ai/opt-ui/tailwind.css";` in the root stylesheet plus `@source "../node_modules/@reopt-ai/opt-ui/dist";` (relative to the CSS file) so Tailwind scans the package.
    - Optional app-frame base layer (1.6+): `@import "@reopt-ai/opt-ui/app.css";` for focus-visible, cursor, reduced-motion, text-scale, shortcut-hint, and skip-link behavior. It is required when opt-shell policies should affect the whole document.
    - `<OptThemeProvider>` at the app root (Next.js: `app/layout.tsx` outermost).
-   - Block CLI: `npx @reopt-ai/opt-cli block add <slug>` vendors page-template Blocks from the signed registry. opt-cli 1.4.0's 32 blocks target opt-ui `^3.0.0` (`block add` does not check the installed version — `sql-workspace` imports `/sql-editor` and fails `tsc` on 1.x) and use `BlockLayout`; `SurfaceLayout` remains a public alias. The remote registry (`design.reopt.ai/api/r`) answers 404 as of 2026-10-23, so every `block` command warns and uses the copy bundled with opt-cli — do not set `OPT_REGISTRY_STRICT=1` until it is back. `block diff` bulk-checks drift (`--json` / `--exit-code` for CI); `block remove` safely uninstalls. `opt surface …` is a deprecated alias.
-   - Component lookup: `npx @reopt-ai/opt-cli component [name]` prints bundled opt-ui / opt-charts metadata, props, and the exact import line; `opt catalog --query <text>` searches packages, modules, components and blocks. Both read a **snapshot** bundled with opt-cli: 1.4.0 is built against opt-ui 3.0.0 + opt-charts 1.10.0 and prints 3.0 import paths (`SqlEditor` → `/sql-editor`, `SidebarNav` → `/next`). On a 1.x install use `npx @reopt-ai/opt-cli@1.3.3` until you upgrade.
+   - **Blocks** — preview `opt block add <slug> --dry-run`, then add approved files. Check registry peer requirements yourself. `opt surface` is a deprecated alias. Use `opt block diff` before updating local copies and preserve user edits. See opt-cli `README.md` §§ Block Registry and Registry Scope for signed remote, fallback, strict and offline behavior.
+   - **Match the CLI snapshot** — use `npx @reopt-ai/opt-cli@1.4.4` for the bundled opt-ui 4.0 registry and component metadata. For 3.3 use 1.4.3, for 3.0 use 1.4.0. Set `OPT_REGISTRY_OFFLINE=1` when a specific bundled registry is needed. Use `opt ids list` for the ID registry. Verify `opt component` and `opt catalog` results against the installed package. A CLI snapshot can miss newer props or target a different major.
 
-4. **Upgrading 1.x → 3.0** — follow `dist/docs/05-migration/01-breaking-changes.md` §§ "opt-ui Version 2.0.0" and "opt-ui Version 3.0.0" (the file is shared — apply only the `opt-ui` sections). (1) 2.0: move `SidebarNav` / `RouteFocusManager` imports from the root or `/shells` to `@reopt-ai/opt-ui/next`. (2) 3.0: move `SqlEditor` and its `SqlEditor*` types to `@reopt-ai/opt-ui/sql-editor`. Both are import-only moves (old paths fail with TS2305); props are unchanged and everything else from 1.6 on is additive. Bump `@codemirror/commands` to `^6.11.1` if installed, move `@reopt-ai/opt-shell` to 2.0 in the same change (it depends on opt-ui `^3.0.0`; 1.x pins `^1.6.0`), and give custom themes `--opt-danger-solid-fg` (README "Button state color contract") and `--opt-chart-1…8` (`04-theming.md`). The query workspace and replay shells resolve from the root or `/shells`; `CriteriaBuilder` (+ `criteriaBuilder*`), `splitSqlStatements` and the placeholder helpers stay **root-only**. `01-getting-started.md` was not updated for 2.0 / 3.0 (no `/next` / `/sql-editor`, and it still names `opt doctor`).
+4. **Upgrade by version** — scan consumer imports, saved layouts, selectors, tests and vendored Blocks before editing.
+   - 1.x → 3.x — apply the two opt-ui sections in the breaking changes registry. Move `SidebarNav` / `RouteFocusManager` to `/next`, then `SqlEditor` and related types to `/sql-editor`. Upgrade opt-shell 1.x alongside opt-ui to a compatible 2.x. Check custom themes for danger-solid foreground and chart tokens.
+   - 3.x → 4.x — read `CHANGELOG.md` § [4.0.0] first. The installed migration registry stops at 3.0 for opt-ui. Migrate Resizable object layouts to arrays in panel order, callbacks and panel refs to the new group contract. Account for a one-time reset of old hook saves. Distinguish Breadcrumb and Toast data types from their components and narrow toast content before string handling.
+   - Inspect layout on real TabsRoot and DisclosureRoot elements, table/select wrappers, tooltip selectors, Accordion collapse and MegaMenu hover defaults. Recheck keyboard focus, disabled states, form associations and dialog roles. Use [4.1.0] for accent-solid theming and trailing SelectTrigger icons.
 
-5. **CLI checks** — run `npx @reopt-ai/opt-cli block doctor` when Blocks are installed. Run `npx @reopt-ai/opt-cli harness doctor` only when the project has a harness config. There is no top-level `opt doctor`. opt-shell is an optional, lazy-loaded opt-cli peer; do not install it for block/component commands alone.
+5. **CLI checks** — run `opt block doctor` for installed Blocks and `opt harness doctor` only for a configured harness with a resolvable shell peer. See `opt-shell-install` for the opt-cli peer conflict. There is no top-level `opt doctor`.
 
-## Step 3 — Route to module docs
+## Route to module docs
 
-Real layout is a numeric-prefixed tree under `dist/docs/`; start at `index.md` (the same 14 files from 1.16.1 through 3.0.0). If `dist/docs/` is absent the project is on the deprecated **1.16.0** (`opt guide` fails with "Could not find @reopt-ai/opt-ui documentation"): upgrade. Until then `npx @reopt-ai/opt-cli@1.3.3 component <Name>` and the package's `COMPONENT_CATALOG.md` cover the same components.
+Start at `dist/docs/index.md`. Deprecated 1.16.0 omitted the tree. Upgrade it and use its `COMPONENT_CATALOG.md` in the meantime.
 
 | Task signal | Read |
 |---|---|
 | Start here — doc index | `dist/docs/index.md`, or `npx @reopt-ai/opt-cli guide` (lists every shipped doc with component counts; `opt guide <slug>` prints one; needs `dist/docs/`) |
 | Getting started / install / upgrade | `dist/docs/01-getting-started.md` |
-| Component API & props (core / visuals / shells / surfaces) | `dist/docs/02-components/`; `npx @reopt-ai/opt-cli component <Name>` for one component's contract, `opt ids list|show|stats` for the `data-opt-id` registry |
-| Surface components | `dist/docs/02-components/04-surfaces.md` |
+| Core and shell props | `dist/docs/02-components/`, installed declarations and version-matched `opt component <Name>` |
+| Charts and Blocks | 4.1's visuals and surfaces pages are empty. Read opt-charts `README.md` and `CHANGELOG.md` § [1.11.0] for series config, or use `opt block view <slug>` for a template. |
+| 3.1–3.3 DatePicker, remote CommandPalette, DataTable selection, Kanban, dialog placement | `CHANGELOG.md` §§ [3.1.0]–[3.3.0], `dist/docs/02-components/01-core.md` and `dist/docs/02-components/03-shells.md` |
+| 4.x controls (including inline Calendar), layout changes and theme overrides | `CHANGELOG.md` §§ [4.0.0], [4.1.0] and `dist/docs/02-components/01-core.md`. Scheduling belongs to opt-calendar. |
 | SQL query workspace (`QueryWorkspace`, `SchemaTree`, `QueryResultsTable`; `SqlEditor` imperative handle from `/sql-editor`, 3.0+), `CriteriaBuilder`, replay player (`ReplayScrubber` / `ReplayTransport` / `ReplayPlayerLayout`), `SidebarNav` (`/next`, 2.0+) | `dist/docs/02-components/03-shells.md`; query + replay shells from the root or `/shells`, `CriteriaBuilder` + SQL helpers from the root only |
 | Recipes (forms, dashboards, layouts) | `dist/docs/03-recipes/` |
 | Theme, styling, design tokens | `dist/docs/04-theming.md` |
-| Breaking changes by version (incl. opt-ui 2.0.0 / 3.0.0) | `dist/docs/05-migration/01-breaking-changes.md` |
+| Import moves through 3.0 | `dist/docs/05-migration/01-breaking-changes.md` |
 | FormStore migration | `dist/docs/05-migration/02-formstore.md` |
 | Troubleshooting | `dist/docs/06-troubleshooting.md` |
 
-## Pipeline (auto-branch)
+## Mode selection
 
-| # | Step | Init | Upgrade | Surface |
-|---|---|---|---|---|
-| 1 | Detect current state | ✓ | ✓ | ✓ |
-| 2 | Public-registry preflight + legacy override cleanup | ✓ | ✓ | ✓ |
-| 3 | Install / update package | ✓ | ✓ | – |
-| 4 | CSS import check | ✓ | ✓ | – |
-| 5 | OptThemeProvider setup | ✓ | – | – |
-| 6 | Breaking-change edits | – | ✓ | – |
-| 7 | Deprecated fixes (opt-in) | – | ✓ | – |
-| 8 | Block CLI workflow | opt | opt | ✓ |
-| 9 | Relevant CLI check (`block doctor`; `harness doctor` when configured) | opt | opt | ✓ |
-| 10 | Summary + rollback path | ✓ | ✓ | ✓ |
-
-Detailed step procedures live in module docs — start at `dist/docs/index.md`, then `dist/docs/01-getting-started.md`. Read before acting.
+- Init covers the registry, dependencies, CSS and theme provider. Add Blocks on request.
+- Upgrade also scans breaking changes and applies fixes by category. Deprecated cleanup is opt-in.
+- Block mode verifies the existing app setup before previewing and adding a template. Report the changed paths and rollback steps.
 
 ## Safety
 
-- Never upgrade without an impact scan (run `--check` first).
+- Scan for affected code before an upgrade.
 - Confirm before overwriting existing files.
 - Apply breaking-change edits in logical groups — never bulk-apply across categories.
 - Do not finish until `tsc --noEmit` passes.
@@ -97,6 +91,6 @@ Detailed step procedures live in module docs — start at `dist/docs/index.md`, 
 
 ## Verify
 
-1. `npx @reopt-ai/opt-cli block doctor` passes when Blocks are installed; configured shell projects also pass `harness doctor`.
+1. Use the matching CLI for `block doctor` when Blocks are installed. Report any configured `harness doctor` that could not run.
 2. `npx tsc --noEmit` passes.
 3. App renders without OptThemeProvider warnings.

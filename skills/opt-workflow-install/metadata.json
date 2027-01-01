@@ -1,0 +1,10 @@
+{
+  "version": "2.3.0",
+  "organization": "reopt",
+  "updatedAt": "2026-12-24",
+  "abstract": "Install opt-workflow, configure host capabilities, and verify simulation and event-stream integration.",
+  "references": [
+    "https://github.com/reopt-ai/reopt-skills",
+    "https://www.npmjs.com/package/@reopt-ai/opt-workflow"
+  ]
+}

@@ -2,7 +2,7 @@
   "version": "2.3.0",
   "organization": "reopt",
   "updatedAt": "2026-09-27",
-  "abstract": "Post-install product instrumentation with the reopt Data SDK: measurement plan, typed event contract, browser/server delivery, consent, event catalogue as code via @reopt-ai/data-cli, and funnel verification. Requires data-sdk-install.",
+  "abstract": "Post-install product instrumentation with the reopt Data SDK: measurement plan, typed event contract, browser/server delivery, native event forwarding, visitor erasure, consent, catalogue or model routing and funnel verification. Requires data-sdk-install.",
   "references": [
     "https://github.com/reopt-ai/reopt-skills"
   ]

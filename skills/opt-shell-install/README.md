@@ -8,3 +8,4 @@ Install or upgrade `@reopt-ai/opt-shell` — the runtime product-frame layer (wo
 - bootstrapping Dashboard / List / Detail / Editor / Landing workspace pages
 - migrating a project off the legacy `@reopt-ai/opt-harness` dependency
 - upgrading opt-shell and want the impact scan + peer/theme verification
+- adding route tabs, a resizable subnavigation panel or a sortable grid with record selection

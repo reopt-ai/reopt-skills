@@ -1,9 +1,3 @@
 # reopt-cli
 
-Baseline reference for the reopt CLI — authentication, global flags, security rules, and exit codes.
-
-## Use When
-
-- any `reopt` CLI flow needs a baseline auth check
-- a workflow will call `reopt login`, `reopt status`, or `reopt brandapp link`
-- CI/CD steps need credential handling guidance
+Use this skill for sessions, workspace selection, global flags and CI credentials. Its shared rules cover Brandapp, EAV, declarations and CRM commands. For customer operations use `reopt-customer`. For connector setup and grants use `reopt-mcp`.

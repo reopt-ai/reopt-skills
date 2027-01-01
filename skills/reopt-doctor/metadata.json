@@ -1,0 +1,9 @@
+{
+  "version": "2.3.0",
+  "organization": "reopt",
+  "updatedAt": "2026-12-25",
+  "abstract": "Inspect a Reopt installation without changing it. Report actionable findings, unknowns and the appropriate specialist.",
+  "references": [
+    "https://github.com/reopt-ai/reopt-skills"
+  ]
+}

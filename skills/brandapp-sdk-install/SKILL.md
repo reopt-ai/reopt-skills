@@ -1,104 +1,70 @@
 ---
 name: brandapp-sdk-install
-description: Install @reopt-ai/brandapp-sdk in a consumer project. Sets up Auth, OAuth, EAV (incl. 4.2 optimistic concurrency / atomic increments / TTL and the 4.4 page limit), Plans checkout, Files, analytics bridge, the 4.5 platform/workspace client, API routes, and env config. Triggers on "brandapp-sdk install", "brandapp-sdk init", "brandapp sdk setup", "brandapp sdk bootstrap", "apply SDK", "brandapp integration", "brandapp files setup", "brandapp checkout setup", "platform API client", "workspace client".
+description: |
+  Install or upgrade @reopt-ai/brandapp-sdk in a customer-facing Brandapp. Use for "brandapp sdk setup", "brandapp integration", "Brandapp OAuth", "브랜드앱 SDK 설치", "브랜드앱 전화번호 로그인" or "브랜드앱 결제 연동". Covers Better Auth, EAV, Files, AI, analytics, webhooks and offline setup. For an audit use brandapp-sdk-review. For staff workspace apps use workspace-sdk-install.
 target: "@reopt-ai/brandapp-sdk"
 targetMinVersion: "4.6.0"
 ---
 
 # Brandapp SDK Install
 
-> This is NOT the SDK you know. Read `node_modules/@reopt-ai/brandapp-sdk/docs/` before writing code (the package ships docs at top-level `docs/`, not `dist/docs/`). Heed deprecation notices — 2.0 renamed every env var without aliases; 3.0 rewrote the webhook contract and blocks `clientSecret` in the browser; **4.0 moved to Better Auth 1.7** (no client plugin, new callback path). `docs/migration.md` stops at `2.x → 3.0.0`, so read the package `CHANGELOG.md` for 3.1–4.6. Install from `latest` (4.6.0); the `next` tag's `4.7.0-rc.*` (machine credentials, step-up login, `better-auth ^1.7.7`) is not covered here — install it only on an explicit request, and then follow its own `README.md` / `docs/machine.md`.
+Use for one customer-facing Brandapp. For an app that works on a workspace as staff or has no Brandapp, use `workspace-sdk-install`. For a workspace-kit site connection, see `workspace-kit-connect`.
 
-## When to apply
+**Read-only mode** — `--check`, `--dry-run` or a request for inspection overrides the installation steps below. Inspect existing files and report version, peers, marker drift and proposed changes only. Do not write files or markers, install, run project scripts, start services, call APIs or change credentials. Carry this restriction into any linked skill.
 
-A consumer project adopting `@reopt-ai/brandapp-sdk` for the first time. Triggers: "install", "init", "setup", "bootstrap", "apply SDK", "brandapp integration" against `@reopt-ai/brandapp-sdk`.
+## Pin the shared rules
 
-## Step 1 — Pin agent rules into AGENTS.md / CLAUDE.md
-
-Source of truth for the rules block: the module's own agent-rules file, once it ships one. `@reopt-ai/brandapp-sdk` does **not** ship one as of 4.6.0, so use the fallback `agent-rules.md` bundled with this skill.
-
-Append to the consumer's `AGENTS.md` (fall back to `CLAUDE.md` if `AGENTS.md` is absent — never both). Wrap the content between:
+In install mode, prefer the installed module's `dist/agent-rules.md` when present. The published 4.6.0 and 4.7.0-rc.40 tarballs need this skill's `agent-rules.md`. Append one block to the project's `AGENTS.md` (fall back to `CLAUDE.md` if present, otherwise create `AGENTS.md`). On repeat installs, replace only the content inside these markers. Preserve all other text. Stop and report malformed, nested or duplicate markers without editing.
 
 ```
 <!-- BEGIN:reopt/brandapp-sdk-agent-rules -->
-…content from source above…
+…rules…
 <!-- END:reopt/brandapp-sdk-agent-rules -->
 ```
 
-**Idempotent:** if the markers already exist, replace only the content between them. **Never touch text outside the markers** — the consumer's own rules live there.
+## Choose the package and peers
 
-## Step 2 — Consumer-side setup (this skill owns; docs cannot)
+1. Check the lockfile and the installed package manifest. For a new install use public npm `latest` (4.6.0). Preserve existing prerelease pins. If a requested feature needs `next` (checked at 4.7.0-rc.40), explain the version requirement and get agreement before opting in. The CLI's SDK dependency does not select the application's SDK.
+2. Inspect the project `.npmrc` and `npm config get @reopt-ai:registry`. Remove only a legacy project line `@reopt-ai:registry=https://npm.pkg.github.com`. Preserve other settings. Ask before changing user/global configuration. No GitHub token is needed.
+3. Install optional peers for the features used. Better Auth needs `better-auth ^1.7.4` on stable. On rc.40 use `better-auth ^1.7.7` and matching `@better-auth/core >=1.7.7` for `/better-auth`. The core peer is also needed by `/machine`, `/installation`, `/workspace`, `/social` and `/resource` even without login. Phone login requires Better Auth **1.7.16+**. Check the resolved versions.
+4. Other optional peers include `@ai-sdk/provider >=4`, `react >=18`, `@tanstack/react-query >=5`, `@reopt-ai/opt-editor >=1`, `hono >=4` and `zod >=4` for `/workspace` and the rc.40 `/social` and `/installation` exports. Only `/analytics` requires the deprecated `@reopt-ai/data-sdk >=0.1.1` package name. Substituting `data-sdk-client` does not satisfy that import.
 
-These are properties of the consumer project, not the module. They will not appear in the module's `docs/`.
+## Wire the consumer project
 
-1. **Public npm registry** — no token or scoped `.npmrc` entry is required. Inspect the project `.npmrc` and `npm config get @reopt-ai:registry`; if the scope still resolves to GitHub Packages, remove only the legacy project entry `@reopt-ai:registry=https://npm.pkg.github.com` before installing. Preserve unrelated registry/auth settings, and ask before changing user/global npm config.
+- Use a gitignored local env file and deployment secrets. `BRANDAPP_ID` is the app ID. `BRANDAPP_CLIENT_ID` / `BRANDAPP_CLIENT_SECRET` belong to the login client. `BRANDAPP_WEBHOOK_SECRET` must be passed explicitly. `BRANDAPP_SDK_*` controls diagnostics. Only public values such as `NEXT_PUBLIC_BRANDAPP_EAV_HASH` belong under `NEXT_PUBLIC_*`. Migrate pre-2.0 credential names using `docs/environment.md`.
+- **Set trusted endpoints before using credentials.** Stable dev and test defaults point at retired `*.reopt.de:3443` hosts. For real Reopt use `REOPT_BASE_URL=https://brandapp.reopt.ai`, `REOPT_ID_BASE_URL=https://id.reopt.ai`, and `REOPT_PLATFORM_URL=https://platform.reopt.ai` for legacy platform calls. Pass explicit URLs in runtimes without those env vars. rc.40 dev defaults use `*.local.reopt.io`. For offline tests point both hosts at the emulator. Never disable TLS verification in project env.
+- **All versions, including stable** — keep secrets, private keys, machine `authorization` and `/token/mint` service tokens server-only. A minted token grants app-wide access even when short-lived. Ignore the unsafe browser advice in `docs/migration.md` and older SDK errors. Browser and worker clients may use only the signed-in customer's access token on supported customer routes. Put EAV and Files behind authenticated server actions/routes that check ownership and allowed operations. Never forward arbitrary requests with app credentials.
+- Stable `clientId` + `clientSecret` server calls require an existing client with the relevant transitional scopes. If these scopes are absent, check the registered credential type. Do not broaden a login client to work around authorization failures.
+- **rc.40 server setup** — keep separate web (login), machine (data, AI, Files) and adapter (remote Better Auth, `brandapp:auth-adapter`) clients. Use the installed `reopt-keygen` locally, protect `REOPT_CLIENT_PRIVATE_KEY_JWK`, register only public keys via `/.well-known/reopt-client-jwks.json`. Configure `clientId` with the matching `authorization` provider for the Brandapp API audience. The env singleton still uses Basic credentials. Follow the package README and workspace-sdk rotation guide.
+- Keep `createReoptBetterAuth`, `createReoptAdapter` and `createReoptOAuth` in server-only modules. Set `BETTER_AUTH_URL` to the exact browser-facing origin. Before upgrading from Better Auth 1.6, register `${BETTER_AUTH_URL}/api/auth/callback/reopt` for custom clients. Replace the old client plugin and `signIn.oauth2` / `oauth2.link` calls with the README's browser helpers.
+- Self-hosted Better Auth databases created with 1.7.0–1.7.2 need a nullable `account.issuer` and removal of its unique index before 1.7.3+. The remote adapter needs no schema change. Keep logout app-local unless the client has `enableEndSession` and a registered post-logout URI.
+- **Phone login** — check the app setting, workspace Solapi connection and sender, trusted IP forwarding and shared rate limits. For rc.11/12 upgrades plan migration of stored domestic numbers to E.164 **before deployment** to prevent duplicate accounts. From rc.13 register dedicated review numbers in the console, never in app env. Match the code length to `otpLength`.
+- Optional `npx @reopt-ai/cli brandapp init` scaffolds dev mode only. Set up the app's own SDK module, auth routes and webhook handlers as needed. Stable's unauthenticated dev server can listen beyond localhost. Isolate it, use test fixtures, avoid real credentials and trace logging. rc.25+ defaults to localhost. Never enable the production bypass.
 
-2. **Env namespace (2.0+)** — 3 tiers, no aliases for renamed vars:
+## Read the installed package
 
-   | Prefix | Owner | Purpose |
-   |---|---|---|
-   | `BRANDAPP_*` | Consumer | Credentials (`BRANDAPP_CLIENT_ID/SECRET`, `BRANDAPP_ID`, `BRANDAPP_WEBHOOK_SECRET`) |
-   | `REOPT_*` | Platform | Host overrides only (`REOPT_BASE_URL`, `REOPT_ID_BASE_URL`) |
-   | `BRANDAPP_SDK_*` | Consumer | Behavior toggles (`BRANDAPP_SDK_DEBUG`, `BRANDAPP_SDK_LOG_FORMAT`) |
-   | `NEXT_PUBLIC_BRANDAPP_*` | Browser | Public subset (e.g. `NEXT_PUBLIC_BRANDAPP_EAV_HASH`) |
+Paths below are relative to `node_modules/@reopt-ai/brandapp-sdk/`. Read the installed package's own `CHANGELOG.md` for changes after 3.0. For prerelease features check the specific RC entry and exported declarations before copying a sample.
 
-   Pre-2.0 `REOPT_CLIENT_*` / `REOPT_BRANDAPP_ID` / `REOPT_WEBHOOK_SECRET` / `REOPT_SDK_*` are gone. Migrate `.env` before bumping.
-
-   **3.0 — no `clientSecret` in the browser.** `NEXT_PUBLIC_BRANDAPP_CLIENT_SECRET` is forbidden; `createReoptSDK` / `createBrandappProvider` throw `CONFIG_BROWSER_SECRET` if a `clientSecret` reaches a browser. Client-side SDK: mint a short-lived scoped token server-side (`POST /api/v1/brandapp/{id}/token/mint`) and construct with `{ brandappId, token }` (token-only config — `clientId`/`clientSecret` optional when `token` is set). Server-side `clientId`+`clientSecret` is unchanged.
-
-3. **Peer deps** — every peer is declared optional, so npm will not install one for you. Using Auth means adding **`better-auth@^1.7.4`** yourself (the 4.6 peer range; 4.0–4.5 declared `^1.7.1`): 4.0 is built on 1.7 and does **not** work with 1.6 or below, so bump the SDK and `better-auth` in the same change. Others as needed: `@ai-sdk/provider >=4.0.0`, `@tanstack/react-query >=5.0.0`, `hono >=4.0.0`, `react >=18`, `@reopt-ai/opt-editor >=1.0.0`, and **`zod >=4.0.0`** when the 4.5 `@reopt-ai/brandapp-sdk/workspace` subpath is used (that subpath is its only consumer). The 4.1 `@reopt-ai/brandapp-sdk/analytics` subpath (`startBrandappAnalytics(sdk)`) peers on **`@reopt-ai/data-sdk >=0.1.1`** — that exact package name, even though npm marks it deprecated in favour of `data-sdk-client`; do not substitute the client package, and install it only when that subpath is used.
-
-4. **4.0 auth migration order (do this before bumping)** — Better Auth 1.7 serves the Reopt callback at `${BETTER_AUTH_URL}/api/auth/callback/reopt` (1.6 used `/api/auth/oauth2/callback/reopt`). Reopt's own system brandapp clients have both registered; a **self-registered** redirect URI must add the new path in the studio **first** (exact match), or sign-in breaks on upgrade. Then rewrite call sites: delete `createReoptOAuthClient()` (1.7 has no client plugin), `signIn.oauth2({ providerId })` → `signInWithReopt(authClient, { callbackURL })`, `oauth2.link()` → `linkReoptAccount(authClient)`.
-
-5. **Optional dev-mode bootstrap** — `npx @reopt-ai/cli brandapp init` scaffolds the offline dev server (see `reopt-brandapp` skill). It does **not** create `.env.local`, `lib/sdk.ts`, `lib/auth.ts`, auth route handler, or webhook route — those remain this skill's responsibility.
-
-## Step 3 — Route to module docs
-
-For everything else (code generation, API surface, version-specific behavior, error handling), route to module docs. Do **not** duplicate API surface here — read the file. Module docs are pinned to the installed version; this skill is not.
-
-Paths are relative to `node_modules/@reopt-ai/brandapp-sdk/`. `docs/api-reference.md` is the combined surface (`createReoptSDK`, user-scoped auth, EAV, webhooks, React hooks, AI); the rest are topic files. **Several surfaces have no `docs/` file — route them to the package root instead**, as marked below.
-
-| Task signal | Read |
+| Task | Read |
 |---|---|
-| `createReoptSDK`, user-scoped `sdk.auth` + cross-subdomain session helpers, EAV (`defineSchema`, record-list `select` projection in 3.6; 4.2 `version` + `ifVersion` optimistic concurrency, `increments` atomic number deltas, `expiresAt` TTL, the 10k-row in-memory filter cap → 422 `QUERY_TOO_BROAD`), webhooks (`createWebhookHandler`, timestamp-first `verifySignature`, contact/workflow + subscription lifecycle events), React hooks (`useEavRecords` / `useEavRecord` / `useEavRecordsInfinite`, mutation hooks), AI | `docs/api-reference.md` |
-| `createLazySDK` (`lib/sdk.ts`), typed `sdk.eav.entity()`, auto-pagination, schema sync / drift (`computeEavSchemaHash`, `verifyEavSchema`) | **`README.md`** §§ Lazy SDK Singleton, Type-Safe Entity Client, Auto-Pagination, Schema Sync — `api-reference.md` has none of these; drift env var in `docs/environment.md`. `linkedTo` errors → `docs/errors.md` § EAV-specific; `backfill` → declaration JSDoc of the installed `/eav` export |
-| Token-only client config + server-side token mint (`POST /api/v1/brandapp/{id}/token/mint`), `CONFIG_BROWSER_SECRET` | `docs/migration.md` § `2.x → 3.0.0` — the only doc that covers either |
-| **Better Auth wiring + Reopt OAuth (4.0 / better-auth 1.7)** — `createReoptBetterAuth`, `createReoptOAuth` (`tokenEndpointAuthMethod`, `providerLogout`), `createReoptAdapter`, and the browser helpers `signInWithReopt` / `linkReoptAccount` | **`README.md`** + **`CHANGELOG.md` `[4.0.0]`** — no `docs/` file covers this wiring. The Auth section of `api-reference.md` is the user-token API, a different surface; do not infer the sign-in flow from it |
-| Env vars + 3-tier namespace, host split (`brandapp.reopt.ai` / `id.reopt.ai`) | `docs/environment.md` |
-| Error classes / codes (auth/AI, `QUERY_TOO_LARGE`, Files 402/409/413/415; `RequiredTermsError` is an older-server compatibility path) | `docs/errors.md` |
-| Plans catalog + hosted checkout (`createCheckout` / `getCheckout` / `cancel`): hosted page collects required-terms consent; live payments work whichever provider the server picks (Reopt moved new payments from Paddle to Lemon Squeezy on 2026-10-14 — the SDK call is unchanged), priced live Toss returns `LIVE_MODE_UNSUPPORTED`; cancellation result + subscription webhook semantics | `docs/api-reference.md` + declaration JSDoc resolved from the installed `@reopt-ai/brandapp-sdk/plans` export (the 3.6 docs retain a stale pre-hosted-consent catch example) |
-| Marketing site / CMS (`toMetadata`, `toSitemapItems`, `toRssFeed`, `verifySession`, `optimizeUrl`; `cms` is read-only from 1.8+) | `docs/cms.md` |
-| OIDC Single Logout (3.2+): back-channel receive (`createBackchannelLogoutHandler`, `verifyBackchannelLogoutToken`) + RP-initiated (`buildEndSessionUrl`), `dev.mintLogoutToken` for tests — `@reopt-ai/brandapp-sdk/logout` | `docs/logout.md` |
-| Files (folders, upload/list, rename/move, text preview, usage meter, React hooks) | `docs/files.md` |
-| Terms + consent (`sdk.terms`): `list` / `listWithMeta` (Basic Auth, callable signed-out), `listMyConsents` / `consent` / `withdraw` (Bearer). Terms are **brand-owned** — the same set binds Brandapp and brandfront; `currentVersion.contentRich` is an `EditorSpec` renderable by opt-editor's StaticRenderer | `docs/api-reference.md` § Terms Client (`listWithMeta` is only in the installed `/terms` declaration JSDoc) |
-| Feedback two-way thread (`sdk.feedback`, 3.4+): `create` / `list` / `get` | `docs/api-reference.md` § Feedback Client |
-| Push device tokens (`sdk.push`): `registerDeviceToken` / `unregisterDeviceToken` / `listDevices` — Bearer, self-scoped, no raw tokens returned | declaration JSDoc from the installed `@reopt-ai/brandapp-sdk/push` export — `docs/` has only a one-line entry-point row for this surface |
-| Analytics bridge (4.1): `sdk.analytics.getConfig()` + `startBrandappAnalytics(sdk)` from `@reopt-ai/brandapp-sdk/analytics` — initialises reopt-data collection with the brand's `baseUrl` / `writeKey`, returns `null` when the brand has no Data project | `CHANGELOG.md` `[4.1.0]` + declaration JSDoc from the installed `@reopt-ai/brandapp-sdk/analytics` export — neither `README.md` nor `docs/` mentions it |
-| AI SDK provider (`createBrandappProvider`, `@reopt-ai/brandapp-sdk/ai-provider`) | `docs/api-reference.md` § AI SDK Provider |
-| Platform / workspace API (4.5), **operator-only** — credentials are issued in Reopt superadmin, never self-serve, so do not propose adopting this in a consumer project: `createPlatformClient` from `@reopt-ai/brandapp-sdk/workspace` — **server-only**, `client_credentials` against `platform.reopt.ai`; work tasks + pipelines, webhooks, and the declarative `resources.list()` / `brands` / `brandapps` / `oauthClients` / `eav.applySchema` / `lock.*` surface under scope `workspace:admin`, plus the exported zod schemas | `docs/workspace.md` (new in 4.5) |
-| Dev server (`createDevServer`, `instrumentation.ts`, offline development) | `docs/dev-server.md` |
-| Version migration / breaking changes | `docs/migration.md` for `≤ 3.0.0` — **it has no section past `2.x → 3.0.0`**, so read `CHANGELOG.md` for 3.1–4.6 (hosted checkout, Files, EAV `select`, Better Auth 1.7, analytics bridge, EAV concurrency/TTL, the 4.4 record page limit, the 4.5 platform client, the 4.6 better-auth 1.7.4 bump) |
-| Testing the integration | `docs/testing.md` |
-
-## Safety
-
-- Do not add GitHub Packages auth for `@reopt-ai/*`; the packages are public on npm. Remove only the legacy project-level scope override and preserve unrelated registry settings.
-- Never put `NODE_TLS_REJECT_UNAUTHORIZED=0` in `.env` — script-scope only.
-- `BRANDAPP_ID` is the **brandappId** (app), not the brandId (brand).
-- `BETTER_AUTH_URL` must match the browser-facing origin exactly.
-- `createReoptAdapter` / `createReoptOAuth` / `createReoptBetterAuth` throw in browser runtimes — keep behind `import "server-only"`.
-- Check the resolved `better-auth` before touching `REOPT_ID_BASE_URL`: 1.7.0–1.7.2 namespace accounts by the discovered `issuer`, so a lockfile pinned there must keep it stable across deploys; 1.7.3+ (required by 4.6) keys accounts by `providerId` / `accountId`. On a self-hosted Better Auth database whose schema came from 1.7.0–1.7.2, make `account.issuer` nullable (drop its unique index) before upgrading — 1.7.3+ stops writing it. `createReoptAdapter()` projects need nothing.
-- Do not enable `providerLogout` to "fix" a logout: most Reopt clients may not initiate OP logout and the redirect fails. It needs `enableEndSession` + a registered post-logout URI on the client; otherwise use `@reopt-ai/brandapp-sdk/logout`.
-- Never pass `clientSecret` (or the webhook secret) into client bundles — 3.0 throws `CONFIG_BROWSER_SECRET`; use a server-minted `{ token }` client-side.
-- `expiresAt` (4.2) is an absolute ISO timestamp the **client** computes — clock skew shifts the TTL; an expired record vanishes from reads, `count`, and unique checks before the hourly physical delete, so do not rely on it for audit history.
-- `records.list({ limit })` is capped at 100 from 4.4 and a larger value is a `BadRequestError` before the request — use `RECORDS_PAGE_LIMIT_MAX` / `records.listAll()`, and do not copy older examples that pass `limit: 200`. `cms.posts.list` has the same cap but no SDK check, so the server answers 400; `listAll()` / `backfill()` clamp their page size to 100 silently.
-- **Up to 4.6.0, a non-production run defaults to `brand.reopt.de:3443` / `id.reopt.de:3443` — a domain Reopt does not own** (the dev hosts moved to `*.local.reopt.io` in 4.7.0-rc). `next dev`, tests and scripts without `NODE_ENV=production` resolve it unless overridden, carrying the app credential. When developing against real Reopt set `REOPT_BASE_URL=https://brandapp.reopt.ai` and `REOPT_ID_BASE_URL=https://id.reopt.ai` (or use the offline dev server), and do not follow the `brand.reopt.de:3443` tips in the 4.6.0 `docs/environment.md` / `docs/dev-server.md`.
-- `createPlatformClient` (4.5) is operator-only: `workspace:admin` is issued in Reopt superadmin, so a consumer project cannot adopt it. Where it is already in use it is server-only, its `clientSecret` must never reach a browser or a client bundle, its destructive operations need an explicit human decision, and an issued OAuth secret is returned in plaintext exactly once and must never be logged.
-- The in-memory dev server refuses to start under `NODE_ENV=production` (3.0); only override with `REOPT_DEV_SERVER_ALLOW_PRODUCTION=1` for deliberate offline tests, never a real deploy.
+| SDK init, user-scoped auth, cross-subdomain sessions, webhooks, EAV, React, AI | `docs/api-reference.md` |
+| Lazy singleton, OAuth and Better Auth wiring, phone login, server credentials, installation | `README.md`, `CHANGELOG.md` (4.0 and applicable RC entries), `docs/environment.md` |
+| OIDC back-channel / RP logout | `docs/logout.md` |
+| Errors, EAV linked users, Files limits, field diagnostics | `docs/errors.md` and installed types (rc.19 covers 400 and 422, rc.25 expands typed failures) |
+| EAV entities, auto-pagination, schema drift | `README.md`, `/eav` declaration JSDoc. Stable's typed client resolves entity names only. Use real attribute IDs with raw records. rc.14+ translates typed attribute names, rc.25 narrows typed `select`. Keep list pages at 100 or fewer. |
+| EAV schema changes | `reopt-eav` for CLI dry runs and migrations. rc.18 deprecates SDK schema mutation and migration execution. Definitions, pure helpers and record operations remain. |
+| AI provider, tools, structured output, reasoning, json-render, Jev evaluation | `docs/api-reference.md` under AI SDK Provider. Tools require rc.7+, evaluation rc.9+. Check app permissions, derive customer attribution from the authenticated identity and avoid repeat billing on retries. |
+| Cached queries, infinite pages, mutation callbacks | `docs/api-reference.md` under React Hooks, `CHANGELOG.md` rc.30–31. Isolate query caches across users and environments. |
+| Hosted checkout, cancellation, subscription events | `docs/api-reference.md` and `/plans` declarations. Hosted checkout collects consent. Ignore legacy `RequiredTermsError` pre-checks. Use the returned URL. Priced live Toss returns `LIVE_MODE_UNSUPPORTED`. |
+| Brand-owned terms, consent, feedback | `docs/api-reference.md` and `/terms` declarations for `listWithMeta` |
+| Push tokens, analytics bridge | `/push` and `/analytics` declarations, `CHANGELOG.md` 4.1. Handle disabled analytics (`null`). |
+| CMS, SEO, file manager, image hosts | `docs/cms.md`, `docs/files.md` and rc.14 file host correction. For the React file browser, see `opt-filemanager-install`. |
+| Existing 4.6 platform integrations | `docs/workspace.md` (legacy client credentials) |
+| rc.16+ platform re-exports, installations and key rotation | Resolve the matching `@reopt-ai/workspace-sdk` package and read its `@reopt-ai/workspace-sdk/docs/workspace.md`, `@reopt-ai/workspace-sdk/docs/installation.md` and `@reopt-ai/workspace-sdk/docs/machine.md`. Prefer direct imports for new code. For operator guards see Brandapp rc.18+ `docs/superadmin.md` and `@reopt-ai/workspace-sdk/docs/operator.md`. |
+| Offline tests and emulation | `docs/testing.md`, `docs/dev-server.md`, rc.26+ `DEV_NOT_IMPLEMENTED` (501 means unsupported locally) |
 
 ## Verify
 
-1. `npx tsc --noEmit` passes.
-2. (Auth) `curl -I http://localhost:3000/api/auth/ok` → 200.
-3. (Any module) `await sdk.eav.entities.list()` succeeds from a server component. 401 → credentials. 404 → `BRANDAPP_ID`.
-4. (Optional) mirror the `reopt-ai/brandapp-playground` repo's `app/api/health/` + `lib/health-checks.ts` (UI in `app/health/`) for a deploy check — the monorepo copy at `apps/brandapp-playground` was removed.
+- Run the consumer type check. For Auth, check the configured local `/api/auth/ok` endpoint and exact redirect URI.
+- Exercise a permitted read with a test identity (e.g. server-side `sdk.eav.entities.list()` for EAV). Check host, app ID, audience and scopes on failures. Verify another customer's records are inaccessible.
+- Verify the shared marker occurs once and no private credential reaches client code, logs or tracked files.

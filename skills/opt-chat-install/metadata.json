@@ -2,7 +2,7 @@
   "version": "2.3.0",
   "organization": "reopt",
   "updatedAt": "2026-09-27",
-  "abstract": "Install or upgrade @reopt-ai/opt-chat. Pins the agent-rules marker block and routes Vercel AI SDK wiring to the module README.",
+  "abstract": "Install or upgrade opt-chat, connect AI SDK 7, and route Eve sessions, document references and composer changes to the installed README and changelog.",
   "references": [
     "https://github.com/reopt-ai/reopt-skills"
   ]

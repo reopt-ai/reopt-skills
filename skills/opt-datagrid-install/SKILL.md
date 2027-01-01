@@ -1,18 +1,18 @@
 ---
 name: opt-datagrid-install
 description: |
-  Install, upgrade, tune, or migrate to @reopt-ai/opt-datagrid in a consumer project. Auto-branches by current install state. Migrate mode converts glide-data-grid / ag-grid / react-data-grid / MUI DataGrid. Triggers on "opt-datagrid install", "opt-datagrid init", "opt-datagrid setup", "datagrid install", "datagrid setup", "grid setup", "opt-datagrid upgrade", "datagrid upgrade", "datagrid update", "grid update", "opt-datagrid migrate", "datagrid migrate", "grid migration", "replace glide-data-grid", "replace ag-grid", "datagrid performance", "valueCacheMaxRows", "datagrid ai-stream".
+  Install, tune or migrate @reopt-ai/opt-datagrid, including glide-data-grid, ag-grid, react-data-grid and MUI migrations. Covers split rows, valueCacheMaxRows, row evaluation and AI tables. Triggers include "데이터그리드 설치", "AG Grid에서 opt-datagrid로 이전", "리옵트 그리드 성능 개선".
 target: "@reopt-ai/opt-datagrid"
 targetMinVersion: "1.7.0"
 ---
 
 # opt-datagrid Install
 
-> This is NOT the opt-datagrid you know. Read `node_modules/@reopt-ai/opt-datagrid/dist/docs/` before writing code.
+**Read-only mode** applies to `--check`, `--dry-run`, `verify` and analysis-only requests, even alongside write options. Inspect local files and report gaps, planned changes and unverified checks. Do not write files or markers, install packages, run generators or contact services. Stop before applying setup or verification steps.
 
-## When to apply
+For requested changes, edit only the selected app and preserve unrelated work. Keep troubleshooting and examples scoped to the request.
 
-Consumer project depends on `@reopt-ai/opt-datagrid`, or is migrating away from another grid library. Triggers: "install", "init", "setup", "upgrade", "update", "migrate", "replace glide-data-grid", "replace ag-grid".
+Read `node_modules/@reopt-ai/opt-datagrid/dist/docs/` before writing code.
 
 ## Invocation
 
@@ -22,16 +22,16 @@ Consumer project depends on `@reopt-ai/opt-datagrid`, or is migrating away from 
 /opt-datagrid-install verify           # Verify existing installation
 /opt-datagrid-install --upgrade        # Explicit upgrade
 /opt-datagrid-install --check          # Analyze only
-/opt-datagrid-install --target=1.3.0   # Pin a specific version
+/opt-datagrid-install --target=1.11.0   # Pin a specific version
 /opt-datagrid-install migrate          # Convert existing grid usage
 /opt-datagrid-install migrate <file>   # Convert a single file
 /opt-datagrid-install migrate --dry-run
 /opt-datagrid-install example <pattern>
 ```
 
-## Step 1 — Pin agent rules into AGENTS.md / CLAUDE.md
+## Pin rules during installation or upgrade
 
-Source: the module's own agent-rules file once it ships one (`@reopt-ai/opt-datagrid` does not, as of 1.7.0). Fallback: `agent-rules.md` bundled with this skill. Wrap content between:
+Use the installed package's `dist/agent-rules.md` when present, otherwise this skill's `agent-rules.md`. Prefer the consumer's `AGENTS.md`, fall back to `CLAUDE.md`, and create `AGENTS.md` only if neither exists. Insert once or replace only the block contents. Preserve outside text and report malformed or duplicate markers without rewriting them.
 
 ```
 <!-- BEGIN:reopt/opt-datagrid-agent-rules -->
@@ -39,54 +39,50 @@ Source: the module's own agent-rules file once it ships one (`@reopt-ai/opt-data
 <!-- END:reopt/opt-datagrid-agent-rules -->
 ```
 
-**Idempotent:** replace only between markers.
-
-## Step 2 — Consumer-side setup (this skill owns; docs cannot)
+## Consumer setup
 
 1. **Public npm registry** — no token or scoped `.npmrc` entry is required. Inspect the project `.npmrc` and `npm config get @reopt-ai:registry`; if the scope still resolves to GitHub Packages, remove only the legacy project entry `@reopt-ai:registry=https://npm.pkg.github.com`. Preserve unrelated registry/auth settings, and ask before changing user/global npm config.
-2. **Prereqs** — Node 20+, React 19+, bun or npm.
+2. **Prereqs** — Node 20+, React and React DOM 19. Keep the host package manager.
 3. **Import path** — use the published package entry points; an npm install needs no `tsconfig.json` path alias. Remove aliases into monorepo `packages/opt-datagrid/src` paths.
 4. **Theme** — opt-datagrid reads opt-ui CSS tokens when present and has standalone fallbacks. Run `/opt-ui-install` only when the project wants the shared design-system theme; do not make opt-ui a requirement for a standalone grid.
 5. **Chrome (1.6+)** — column visibility, row density, and fullscreen ship as `DataGridToolbar` / `useDataGridToolbar` from the dedicated `@reopt-ai/opt-datagrid/toolbar` entry point (controlled or uncontrolled, with locked identity columns). Wire it instead of hand-building toolbar state; column hooks cover resize / reorder / visibility chrome.
 6. **Sizing** — `height` defaults to `420` and the grid does **not** fill its container when it is omitted; pass an explicit height or a measured container size. Row backgrounds from `getRowThemeOverride` are plain CSS applied through the `--opt-surface` custom property, not `DataGridTheme` keys (docs corrected in 1.6.1 — older getting-started text said the opposite).
 7. **Row evaluation (1.7+)** — `useDataGridRowEvaluation` comes from the client entry `@reopt-ai/opt-datagrid/evaluation`. `createDataGridJevEvaluator` from `/jev` is **server-only** (it throws `configuration` in a browser and calls an external evaluation API): call it from a route handler or server action behind `import "server-only"`, keep its API key in server env — never in grid props, row data or a client bundle — and ask before wiring a third-party evaluation call into a customer app.
-8. **opt-shell 2.0 needs this package at `^1.7.0`** (optional peer) — with opt-shell 2.0 installed, upgrade both together or npm fails with `ERESOLVE`.
+8. **Adapter peers** — check opt-shell's optional peer range before changing either dependency. It rose from `^1.7.0` in 2.0 to `^1.10.1` in 2.2–2.3.1.
+9. **Row split (1.8+)** — use persistent row IDs and keep drafts above the virtualized grid so scrolling cannot discard local edits. Reserve `height="auto"` for small nested grids. Enable `keyboardFlow.imeInput` deliberately because its hidden input changes screen-reader focus.
+10. **AI tables (1.9+)** — use `/json-render` on the server and `/stream` on the client. For the full pair install `@json-render/core`, `@json-render/directives` and `@json-render/yaml` at exactly `0.21.4`, plus `yaml ^2.8.2` and `zod ^4.3.6`. Ordinary grids and invalidation-only `/ai-stream` need none of them.
+    - Preserve newline-only chunks through the transport. The recipe calls out BrandApp SDK versions before 4.7.0-rc.10. Limit prompt samples to authorized fields, keep model edits to existing values reviewable and preserve human edits on conflict.
 
-## Step 3 — Route to module docs
+## Route to module docs
 
 | Task signal | Read |
 |---|---|
 | Start here — doc index | `dist/docs/index.md` |
 | Getting started / install / upgrade | `dist/docs/01-getting-started.md` |
-| API reference (props, columns, editors, hooks, types; every `DataGridProps` field described since 1.6.1) | `dist/docs/02-api/` |
-| Toolbar chrome (`@reopt-ai/opt-datagrid/toolbar`) | `dist/docs/index.md` → "Toolbar" (`02-api/04-hooks.md` does not cover it) |
+| Props, columns, editors, hooks and types | `dist/docs/02-api/` and `dist/index.d.ts`. Some recent props appear only in the declarations and changelog. |
+| Toolbar chrome (`@reopt-ai/opt-datagrid/toolbar`) | `dist/docs/index.md` → "Toolbar" (`dist/docs/02-api/04-hooks.md` does not cover it) |
 | Column patterns | `dist/docs/02-api/02-columns.md` |
 | Recipes (basic / editable / remote-data) | `dist/docs/03-recipes/` |
-| Migration (from glide-data-grid, etc.) | `dist/docs/04-migration/` |
+| Migration from glide-data-grid | `dist/docs/04-migration/01-from-glide-data-grid.md` |
 | Troubleshooting | `dist/docs/05-troubleshooting.md` |
 | Large-grid performance / value caching (`valueCache`, `valueCacheStrategy`) | `dist/docs/06-performance.md`; `valueCacheMaxRows` is only in `dist/docs/02-api/01-props.md` |
-| Row evaluation (`/evaluation` client hook, server-only `/jev`; 1.7+, docs in Korean) | `dist/docs/03-recipes/13-evaluation-quickstart.md` → `dist/docs/02-api/06-evaluation.md`, `dist/docs/03-recipes/12-…15-*.md` |
+| Row evaluation (1.7+) | `dist/docs/03-recipes/13-evaluation-quickstart.md` → `dist/docs/02-api/06-evaluation.md` |
+| Expandable split rows, nested editing and IME input (1.8+) | `dist/docs/03-recipes/16-row-split.md`, `CHANGELOG.md` § [1.8.0] |
+| Streamed invalidations vs model-written tables | `README.md` § AI stream invalidations for `/ai-stream`. For generated tables use `dist/docs/03-recipes/17-ai-stream.md` (1.9+). |
+| Read-only focus, marker labels and filters (1.10.x), column grow, row lines and header menus (1.11+) | `CHANGELOG.md` §§ [1.10.0]–[1.11.0], `dist/docs/02-api/02-columns.md` and `README.md` §§ Toolbar, Advanced hooks |
 | Embedded list look (`DataGridTheme` `frameBorderColor` / `columnBorderColor` / `borderRadius` / `boxShadow`; 1.7+) | `README.md` § "Embedded list appearance" — not in `dist/docs/` |
 | Future row-source / columnar-source design boundary | `dist/docs/07-design-columnar-source.md` |
-| Theme integration (opt-ui tokens) | opt-ui `dist/docs/04-theming.md` |
+| Theme integration (opt-ui tokens) | `@reopt-ai/opt-ui/dist/docs/04-theming.md` |
 
-## Pipeline (auto-branch)
+## Mode selection
 
-| # | Step | Init | Upgrade | Migrate |
-|---|---|---|---|---|
-| 1 | Detect current state | ✓ | ✓ | ✓ |
-| 2 | Public-registry preflight + legacy override cleanup | ✓ | ✓ | ✓ |
-| 3 | Install / update package | ✓ | ✓ | ✓ |
-| 4 | Import-path scan | ✓ | – | ✓ |
-| 5 | Breaking-change edits | – | ✓ | – |
-| 6 | Deprecated cleanup (opt-in) | – | ✓ | – |
-| 7 | Grid migration | – | – | ✓ |
-| 8 | Generate example | ✓ | – | – |
-| 9 | Verify + summary | ✓ | ✓ | ✓ |
+- For install, verify peer compatibility, theme and imports before generating a requested example.
+- For upgrade, scan breaking changes first. Apply deprecated cleanup only on request.
+- For migration, compare source behavior file by file, including row IDs and selection. Verify mode only reports findings.
 
 ## Safety
 
-- Never upgrade without an impact scan (run `--check` first).
+- Scan for affected code before an upgrade.
 - **Migrate processes files one at a time** — convert one, wait for approval, then continue.
 - Apply breaking-change edits in logical groups, never bulk.
 - Do not finish until `tsc --noEmit` passes.
@@ -96,4 +92,5 @@ Source: the module's own agent-rules file once it ships one (`@reopt-ai/opt-data
 
 1. `npx tsc --noEmit` passes.
 2. Grid renders with either opt-ui tokens or the supported standalone fallbacks (no raw-color overrides of grid internals).
-3. (Migrate) the converted file renders the same rows + columns as the source; spot-check sorting / selection / editing.
+3. For split rows test draft retention after scrolling away. For generated tables test conflict review and undo while preserving local edits.
+4. (Migrate) the converted file renders the same rows + columns as the source; spot-check sorting / selection / editing.

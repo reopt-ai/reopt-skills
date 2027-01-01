@@ -2,7 +2,7 @@
   "version": "2.1.0",
   "organization": "reopt",
   "updatedAt": "2026-08-22",
-  "abstract": "Install or upgrade @reopt-ai/opt-editor. Pins the agent-rules marker block and routes catalog/editor/AI wiring to module dist/docs/.",
+  "abstract": "Install or upgrade opt-editor, migrate stored specs, and wire the client editor and schema-only server catalog for AI streaming.",
   "references": [
     "https://github.com/reopt-ai/reopt-skills"
   ]

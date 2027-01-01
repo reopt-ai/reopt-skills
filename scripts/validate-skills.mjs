@@ -1,272 +1,102 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import semver from "semver";
+import { catalog, expectedMarker, markerPattern, matrix, read, root } from "./catalog.mjs";
 
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const skillsDir = path.join(rootDir, "skills");
-const compatFile = path.join(rootDir, "COMPATIBILITY.md");
+export function validate(skills, rows, indexes) {
+  const failures = [];
+  const shared = new Map();
+  if (!skills.size) failures.push("No skills found");
+  for (const name of rows.keys()) {
+    if (!skills.has(name)) failures.push("Unknown skill in compatibility matrix " + name);
+  }
 
-const failures = [];
-const warnings = [];
-
-// ---------- Minimal YAML frontmatter parser ----------
-// Handles the subset this repo uses: string scalars, `|` / `>` block
-// scalars, and two-space-indented `-` list items. Nested mappings are
-// tolerated but their values are ignored.
-function parseFrontmatter(block) {
-  const out = {};
-  const lines = block.split("\n");
-  let i = 0;
-  while (i < lines.length) {
-    const line = lines[i];
-    if (!line.trim() || line.startsWith("#")) {
-      i++;
-      continue;
+  for (const [name, { fm, text, marker, markers, rules, file }] of skills) {
+    const fail = (message) => failures.push(name + ": " + message);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) || fm.name !== name)
+      fail("invalid skill name or directory");
+    if (typeof fm.description !== "string" || !fm.description.trim()) fail("missing description");
+    if ("requires" in fm && !Array.isArray(fm.requires)) fail("requires must be a list");
+    const deps = Array.isArray(fm.requires) ? fm.requires : [];
+    for (const dep of deps) if (!skills.has(dep)) fail("unknown prerequisite " + dep);
+    const row = rows.get(name);
+    if (!row) fail("missing compatibility row");
+    const standard = /-(install|review)$/.test(name);
+    if (standard || "target" in fm || "targetMinVersion" in fm || row?.min) {
+      if (!/^@reopt-ai\/[a-z0-9-]+$/.test(fm.target) || !semver.valid(fm.targetMinVersion))
+        fail("invalid target or minimum");
+      if (fm.target !== row?.target || fm.targetMinVersion !== row?.min) fail("compatibility mismatch");
     }
-    const kv = line.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$/);
-    if (!kv) {
-      i++;
-      continue;
-    }
-    const key = kv[1];
-    const rest = kv[2];
-    if (rest === "|" || rest === ">" || rest === "|-" || rest === ">-") {
-      const buf = [];
-      i++;
-      while (i < lines.length && (lines[i].startsWith("  ") || lines[i] === "")) {
-        buf.push(lines[i].replace(/^ {2}/, ""));
-        i++;
-      }
-      out[key] = buf.join("\n").trimEnd();
-    } else if (rest === "") {
-      const arr = [];
-      let seenNested = false;
-      i++;
-      while (i < lines.length && (lines[i].startsWith("  ") || lines[i] === "")) {
-        const item = lines[i].match(/^ {2}- (.*)$/);
-        if (item) {
-          arr.push(item[1].replace(/^["']|["']$/g, ""));
-        } else {
-          seenNested = true;
-        }
-        i++;
-      }
-      if (arr.length) out[key] = arr;
-      else if (seenNested) out[key] = "__nested__";
-    } else {
-      out[key] = rest.replace(/^["']|["']$/g, "");
-      i++;
-    }
-  }
-  return out;
-}
 
-// ---------- COMPATIBILITY.md table parser ----------
-// Matches rows of the form `| \`skill\` | \`pkg\` | **X.Y.Z** | ... |`
-// Any row where the min-version cell is not wrapped in ** is treated as
-// deliberately unpinned and skipped.
-function parseCompat() {
-  if (!existsSync(compatFile)) return {};
-  const text = readFileSync(compatFile, "utf8");
-  const table = {};
-  const rowRe = /^\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*\*\*([^*]+)\*\*\s*\|/gm;
-  let match;
-  while ((match = rowRe.exec(text))) {
-    table[match[1]] = { target: match[2], minVersion: match[3] };
-  }
-  return table;
-}
-
-const compat = parseCompat();
-
-const skillDirs = readdirSync(skillsDir, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
-  .filter((name) => !name.startsWith("_"))
-  .sort();
-
-const allSkills = new Set(skillDirs);
-const frontmatters = {};
-
-if (skillDirs.length === 0) failures.push("No skill directories found.");
-
-for (const skillName of skillDirs) {
-  const skillDir = path.join(skillsDir, skillName);
-  const skillFile = path.join(skillDir, "SKILL.md");
-  const metadataFile = path.join(skillDir, "metadata.json");
-
-  if (!existsSync(skillFile)) {
-    failures.push(`${skillName}: missing SKILL.md`);
-    continue;
-  }
-
-  const content = readFileSync(skillFile, "utf8");
-  const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---\n/);
-
-  if (!frontmatterMatch) {
-    failures.push(`${skillName}: missing YAML frontmatter`);
-    continue;
-  }
-
-  const fm = parseFrontmatter(frontmatterMatch[1]);
-  frontmatters[skillName] = fm;
-
-  if (!fm.name) {
-    failures.push(`${skillName}: frontmatter missing name`);
-  } else if (fm.name !== skillName) {
-    failures.push(
-      `${skillName}: frontmatter name must match directory (got '${fm.name}')`,
-    );
-  }
-
-  if (!fm.description) {
-    failures.push(`${skillName}: frontmatter missing description`);
-  }
-
-  // requires: array and referential checks
-  if ("requires" in fm) {
-    if (!Array.isArray(fm.requires)) {
-      failures.push(`${skillName}: requires must be a YAML list`);
-    } else {
-      for (const dep of fm.requires) {
-        if (dep === skillName) {
-          failures.push(`${skillName}: requires itself`);
-        } else if (!allSkills.has(dep)) {
-          failures.push(`${skillName}: requires '${dep}' but no such skill exists`);
-        }
+    if (existsSync(file("metadata.json"))) {
+      try {
+        JSON.parse(read(file("metadata.json")));
+      } catch (error) {
+        fail("invalid metadata.json " + error.message);
       }
     }
-  }
+    for (const [index, contents] of Object.entries(indexes)) {
+      if (contents.split("](./skills/" + name + "/)").length !== 2) fail("expected one entry in " + index);
+    }
+    const lines = text.trimEnd().split("\n").length;
+    if (lines > 150) fail("SKILL.md exceeds 150 lines");
+    else if (lines > 100) console.warn(name + " has " + lines + " lines");
+    if (
+      !text
+        .split(/\n\n/)
+        .some((p) => p.includes("--check") && p.includes("--dry-run") && /read-only/i.test(p))
+    ) {
+      fail("missing --dry-run and --check read-only guidance");
+    }
 
-  // target / targetMinVersion coherence + COMPATIBILITY.md cross-check
-  const hasTarget = "target" in fm;
-  const hasMinVer = "targetMinVersion" in fm;
-  if (hasTarget !== hasMinVer) {
-    failures.push(
-      `${skillName}: target and targetMinVersion must be declared together`,
-    );
-  } else if (hasTarget && hasMinVer) {
-    const row = compat[skillName];
-    if (!row) {
-      warnings.push(
-        `${skillName}: declares target/targetMinVersion but has no pinned row in COMPATIBILITY.md`,
-      );
-    } else {
-      if (row.target !== fm.target) {
-        failures.push(
-          `${skillName}: target mismatch — SKILL.md='${fm.target}', COMPATIBILITY.md='${row.target}'`,
-        );
+    const expectedName = expectedMarker({ name, fm });
+    if (marker !== expectedName) fail("expected marker " + (expectedName ?? "none"));
+    if (standard || rules !== null || markers.length > 1 || (marker && !deps.length)) {
+      const expected =
+        marker === "data-project-config" ? "dist/project-config-agent-rules.md" : "dist/agent-rules.md";
+      for (const ref of ["AGENTS.md", "CLAUDE.md", expected])
+        if (!text.includes(ref)) fail("missing rule path " + ref);
+      if (
+        markers.length !== 2 ||
+        markers[0][1] !== "BEGIN" ||
+        markers[1][1] !== "END" ||
+        markers[1][2] !== marker
+      ) {
+        fail("expected one matching marker pair");
       }
-      if (row.minVersion !== fm.targetMinVersion) {
-        failures.push(
-          `${skillName}: targetMinVersion mismatch — SKILL.md='${fm.targetMinVersion}', COMPATIBILITY.md='${row.minVersion}'`,
-        );
-      }
+      if (!rules?.trim() || rules.match(markerPattern)) fail("missing, empty or nested fallback rules");
+      const owner = shared.get(marker);
+      if (owner && owner.rules !== rules) fail("agent-rules.md drift from " + owner.name);
+      shared.set(marker, { name, rules });
+    } else if (
+      marker &&
+      (markers[0][1] !== "BEGIN" ||
+        !deps.some((dep) => skills.get(dep)?.marker === marker && skills.get(dep).rules))
+    ) {
+      fail("marker reference needs a matching prerequisite");
     }
   }
 
-  if (existsSync(metadataFile)) {
-    try {
-      JSON.parse(readFileSync(metadataFile, "utf8"));
-    } catch (error) {
-      failures.push(`${skillName}: invalid metadata.json (${error.message})`);
-    }
+  const done = new Set();
+  function visit(name, stack) {
+    if (stack.includes(name)) return failures.push("requires cycle " + [...stack, name].join(" -> "));
+    if (done.has(name)) return;
+    const deps = skills.get(name)?.fm.requires;
+    if (Array.isArray(deps)) for (const dep of deps) visit(dep, [...stack, name]);
+    done.add(name);
   }
-
-  // SKILL.md line-count budget (v2 slim convention).
-  // Body should route to module `dist/docs/`, not duplicate API surface.
-  const lineCount = content.split("\n").length;
-  if (lineCount > 150) {
-    failures.push(
-      `${skillName}: SKILL.md is ${lineCount} lines (max 150 — move API surface into module dist/docs/)`,
-    );
-  } else if (lineCount > 100) {
-    warnings.push(
-      `${skillName}: SKILL.md is ${lineCount} lines (warn at 100, fail at 150)`,
-    );
-  }
-
-  // install / review skills must reference the agent-rules marker convention.
-  if (/-install$|-review$/.test(skillName)) {
-    if (!/BEGIN:reopt\/[\w-]+-agent-rules/.test(content)) {
-      failures.push(
-        `${skillName}: install/review skill must embed a "<!-- BEGIN:reopt/<pkg>-agent-rules -->" marker reference (v2 slim convention)`,
-      );
-    }
-  }
+  for (const name of skills.keys()) visit(name, []);
+  return failures;
 }
 
-// ---------- requires cycle detection ----------
-const WHITE = 0;
-const GRAY = 1;
-const BLACK = 2;
-const color = new Map(skillDirs.map((name) => [name, WHITE]));
-const reportedCycles = new Set();
-
-function visit(node, stack) {
-  color.set(node, GRAY);
-  stack.push(node);
-  const reqs = frontmatters[node]?.requires;
-  if (Array.isArray(reqs)) {
-    for (const next of reqs) {
-      if (!allSkills.has(next)) continue;
-      if (color.get(next) === GRAY) {
-        const idx = stack.indexOf(next);
-        const cycle = stack.slice(idx).concat(next).join(" -> ");
-        if (!reportedCycles.has(cycle)) {
-          failures.push(`requires cycle: ${cycle}`);
-          reportedCycles.add(cycle);
-        }
-      } else if (color.get(next) === WHITE) {
-        visit(next, stack);
-      }
-    }
-  }
-  stack.pop();
-  color.set(node, BLACK);
+if (import.meta.main) {
+  const skills = catalog();
+  const indexes = Object.fromEntries(
+    ["README.md", "README_KO.md"].map((name) => [name, read(join(root, name))]),
+  );
+  const failures = validate(skills, matrix(), indexes);
+  if (failures.length) {
+    console.error(failures.join("\n"));
+    process.exitCode = 1;
+  } else console.log("Validated " + skills.size + " skills.");
 }
-
-for (const name of skillDirs) {
-  if (color.get(name) === WHITE) visit(name, []);
-}
-
-// ---------- agent-rules.md parity for skills sharing a marker pkg ----------
-// install + review skills for the same package share one marker block
-// (BEGIN:reopt/<pkg>-agent-rules). Their fallback agent-rules.md must be
-// byte-identical, or whichever skill runs first silently wins and the
-// other's improvements never reach the consumer's AGENTS.md.
-const agentRulesByPkg = new Map();
-for (const skillName of skillDirs) {
-  const arFile = path.join(skillsDir, skillName, "agent-rules.md");
-  const skFile = path.join(skillsDir, skillName, "SKILL.md");
-  if (!existsSync(arFile) || !existsSync(skFile)) continue;
-  const marker = readFileSync(skFile, "utf8").match(/BEGIN:reopt\/([\w-]+)-agent-rules/);
-  if (!marker) continue;
-  const pkg = marker[1];
-  if (!agentRulesByPkg.has(pkg)) agentRulesByPkg.set(pkg, []);
-  agentRulesByPkg.get(pkg).push({ skill: skillName, content: readFileSync(arFile, "utf8") });
-}
-for (const [pkg, entries] of agentRulesByPkg) {
-  for (const entry of entries.slice(1)) {
-    if (entry.content !== entries[0].content) {
-      failures.push(
-        `agent-rules.md drift: '${entries[0].skill}' and '${entry.skill}' share marker reopt/${pkg}-agent-rules but ship different agent-rules.md (must be byte-identical — one block, one source)`,
-      );
-    }
-  }
-}
-
-if (warnings.length > 0) {
-  console.warn("Warnings:");
-  for (const w of warnings) console.warn(`- ${w}`);
-}
-
-if (failures.length > 0) {
-  console.error("Skill validation failed:");
-  for (const failure of failures) {
-    console.error(`- ${failure}`);
-  }
-  process.exit(1);
-}
-
-console.log(`Validated ${skillDirs.length} skills.`);

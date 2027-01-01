@@ -1,13 +1,16 @@
 ---
 name: reopt-brandapp
-description: Brandapp linking, listing, doctor checks, terms management, project scaffolding (`init`), the in-memory dev server, seed data, and sandbox environments for the reopt CLI. Use when a task involves `reopt brandapp list`, `link`, `unlink`, `doctor`, `term list`, `init`, `dev`, `seed`, or `env`.
+description: |
+  Use for Reopt Brandapp linking, sandbox environments, terms, local dev, seeding and project scaffolding. Triggers include "reopt brandapp link", "reopt brandapp doctor", "브랜드앱 연결", "리옵트 샌드박스". For SDK login integration use brandapp-sdk-install.
 requires:
   - reopt-cli
 ---
 
 # reopt Brandapp
 
-> This is NOT the reopt CLI you know. Run `reopt brandapp --help` / `reopt brandapp <cmd> --help` for the live command tree. The CLI ships no `dist/docs/`; if narrative context is needed, locate the `README.md` from the actual CLI installation or source checkout instead of assuming a local `node_modules` path.
+For checks, review, `--check` or `--dry-run`, stay read-only across prerequisites. Skip marker writes, generated files, repairs and remote changes. Use only supported non-mutating previews within the authorized target.
+
+Run `reopt brandapp --help` / `reopt brandapp <cmd> --help` for the live command tree. The CLI ships no `dist/docs/`; if narrative context is needed, locate the `README.md` from the actual CLI installation or source checkout instead of assuming a local `node_modules` path.
 
 ## When to apply
 
@@ -23,7 +26,7 @@ Load `reopt-cli` first. Its agent-rules block (`<!-- BEGIN:reopt/cli-agent-rules
 
 ## Step 1 — Pin agent rules (only if `reopt-cli` hasn't already)
 
-Same source/fallback/marker as `reopt-cli`. If the marker block is already present in AGENTS.md/CLAUDE.md, do nothing here.
+Same source/fallback/marker as `reopt-cli`. Refresh it through that skill once per adoption. Preserve surrounding text.
 
 ## Step 2 — Command map (refer to `--help` for flags)
 
@@ -34,10 +37,10 @@ Same source/fallback/marker as `reopt-cli`. If the marker block is already prese
 | `brandapp unlink` | Remove the current dir link | – | ✓ | stable |
 | `brandapp doctor` | Repair stale links / missing creds | ✓ | ✓ | stable |
 | `brandapp term list` | List brandapp terms | ✓ | ✓ | stable |
-| `brandapp init` | Scaffold dev-mode files (see below) | – | – | stable |
+| `brandapp init` | Scaffold dev-mode files (see below) | – | – | experimental |
 | `brandapp dev` | Offline EAV/Auth/AI/Files server | – | – | experimental |
-| `brandapp seed` | Apply seed data to dev server | – | – | stable |
-| `brandapp env list/create/use/destroy` | Sandbox cloud envs | – | ✓ | experimental |
+| `brandapp seed` | Apply seed data to dev server | – | – | experimental |
+| `brandapp env list/create/use/destroy` | Sandbox cloud envs | – | Link or service credentials | experimental |
 
 Term types: `termsOfService`, `privacyPolicy`, `marketingConsent`, `custom`.
 
@@ -70,12 +73,11 @@ Detection: presence of `next` in `package.json`. Non-Next projects get only `.en
 ## Operating notes
 
 - In a monorepo, `.reopt.json` is resolved by walking upward from the current dir.
-- Run `reopt brandapp doctor` before CI jobs that depend on linked brandapps.
-- `brandapp link` has no `--dry-run`; use `brandapp list --json` first if you need a preview.
-- `brandapp env *` uses **brandapp service credentials (Basic)** since CLI 0.4.0, not the `reopt login` user session — a link or `BRANDAPP_CLIENT_ID`/`BRANDAPP_CLIENT_SECRET` is enough; `reopt login` is not required. `env create` provisions a **preview** env (`--type` / `--ai-limit` warn and are ignored); OAuth `clientId`/`clientSecret` are issued in Studio, not in the JSON output. `env destroy` confirms first (type the name, or `--force`).
-- `brandapp env use` overwrites `.env.local` keys for `BRANDAPP_CLIENT_ID` / `BRANDAPP_CLIENT_SECRET` / `BRANDAPP_ID` (v2.0 namespace). Run it from the project that should target the sandbox.
-- `dev`, `env *`, and `eav migrate *` are flagged experimental — surface that label when recommending so users know the API may shift.
-- `init` is non-destructive without `--force`; warn before passing `--force` over an existing scaffold.
+- Preview link changes with `reopt brandapp link --dry-run` and verify the selected workspace and app. Use `reopt brandapp list --format json` for discovery. `doctor --fix` can remove stale entries and recreate credentials without prompting. Review diagnostics before authorizing repair.
+- Since 0.10.1, `dev` defaults to localhost. Requests are unauthenticated. Use `--host 0.0.0.0` only for an intended device test on a trusted network. Keep `--proxy-ai` local because it uses real credentials and may incur charges. Review the target before seeding. Keep persisted `.reopt/dev-data.json` out of git.
+- `env *` uses Basic authentication with Brandapp service credentials. A minted JWT cannot substitute for the client pair. A user login alone is insufficient. `env create` provisions a preview and saves a mapping in `.reopt/env-credentials.json`. The server ignores `--type` and `--ai-limit`. Obtain the sandbox OAuth pair in Studio.
+- `env use` updates `BRANDAPP_ID` in the current project's `.env.local`, writes available credentials and can comment out stale ones. Check for a partial update. The CLI reads `.env`, so select the sandbox separately via `--env` and reviewed `.reopt.config.mjs` or exported `BRANDAPP_*`. Verify the target before changing data.
+- `init`, `dev`, `seed` and `env` are experimental. `init --force` overwrites existing files.
 
 ## Safety
 

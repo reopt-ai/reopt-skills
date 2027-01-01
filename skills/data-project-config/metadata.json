@@ -1,0 +1,11 @@
+{
+  "version": "2.3.0",
+  "organization": "reopt",
+  "updatedAt": "2026-12-25",
+  "abstract": "Manage reopt Data project settings, error rules and alerts as code. Check environment-specific locks, protect alert destinations, review destructive plans and recover pending operations.",
+  "references": [
+    "https://github.com/reopt-ai/reopt-skills",
+    "https://github.com/reopt-ai/reopt-data",
+    "https://www.npmjs.com/package/@reopt-ai/data-cli"
+  ]
+}

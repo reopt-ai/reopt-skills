@@ -7,3 +7,4 @@ Install, upgrade, or migrate to `@reopt-ai/opt-datagrid`. Auto-detects glide-dat
 - a new consumer project needs a DataGrid with type-safe columns and editors
 - upgrading opt-datagrid and want to run the breaking-change scan + type-check loop
 - migrating away from another grid library to `@reopt-ai/opt-datagrid`
+- adding expandable split rows or streaming a model-generated table with human review

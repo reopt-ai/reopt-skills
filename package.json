@@ -15,7 +15,24 @@
   "type": "module",
   "scripts": {
     "validate": "node scripts/validate-skills.mjs",
-    "sync:cli": "node scripts/sync-from-cli.mjs"
+    "sync:cli": "node scripts/sync-from-cli.mjs",
+    "check:docs": "node scripts/check-packages.mjs docs",
+    "check:drift": "node scripts/check-packages.mjs drift",
+    "check:compat": "node scripts/check-packages.mjs compat",
+    "check:rules": "node scripts/agent-rules.mjs",
+    "check:triggers": "node scripts/check-triggers.mjs",
+    "eval:scenarios": "node scripts/scenarios.mjs",
+    "test:skills": "node --test tests/*.test.mjs",
+    "verify": "pnpm validate && pnpm check:triggers && pnpm test:skills && pnpm check:install && node scripts/check-packages.mjs",
+    "check:install": "node scripts/check-install.mjs"
   },
-  "packageManager": "pnpm@10.30.3+sha512.c961d1e0a2d8e354ecaa5166b822516668b7f44cb5bd95122d590dd81922f606f5473b6d23ec4a5be05e7fcd18e8488d47d978bbe981872f1145d06e9a740017"
+  "packageManager": "pnpm@10.30.3+sha512.c961d1e0a2d8e354ecaa5166b822516668b7f44cb5bd95122d590dd81922f606f5473b6d23ec4a5be05e7fcd18e8488d47d978bbe981872f1145d06e9a740017",
+  "devDependencies": {
+    "semver": "^7.8.6",
+    "skills": "1.12.2",
+    "yaml": "^2.9.1"
+  },
+  "engines": {
+    "node": ">=24.2.0"
+  }
 }
