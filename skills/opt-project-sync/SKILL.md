@@ -36,15 +36,16 @@ For a requested link or explicit rules refresh outside read-only mode, prefer op
 
 | Intent | Procedure |
 |---|---|
-| Link | `opt project link <projectId> --origin <url> --pages-dir <dir>` writes `opt-project.json`. Reuse a matching link. Relinking can reset project-file tracking, and `--force` clears the page ledger. Preserve local work and obtain explicit relink authorization. |
+| Link | `opt project link <projectId> --origin <url> --pages-dir <dir>` writes `opt-project.json`. Reuse a matching link. From 1.5 relinking the same project and origin keeps the sync history, and changing project, origin or directory requires `--force`, which resets it. In 1.4.4 relinking can reset project-file tracking. Preserve local work and obtain explicit relink authorization. |
 | Inspect | `opt project status --json` compares the last pull, local files and the remote manifest. Inspect file presence and actual diffs separately. A missing local file can appear up to date and a modified generated TSX can count as local drift. |
-| Pull | Preview `opt project pull <slug> --dry-run --json` first. Review both page paths and project files. Even a single-page pull can write shared `theme.css` and `data-sources.json`. Apply only the requested scope. Never use `--force` without explicit approval for affected overwrites. |
+| Pull | Preview `opt project pull <slug> --dry-run --json` first. Review both page paths and project files. Even a single-page pull can write shared `theme.css` and `data-sources.json`. Apply only the requested scope. From 1.5 prefer `--atomic` in both the preview and the pull when pages and shared files must match: any blocked file fails the whole batch and nothing is replaced. Never use `--force` without explicit approval for affected overwrites. |
 | Push | Only on explicit authorization to update the named remote pages, review changes to `<slug>.nodes.json`, then run `opt project push <slug> --json`. Omitted slugs target all pulled pages. A push regenerates local TSX and updates the ledger. Preserve hand edits first. There is no push dry run. |
 
 Treat the node document as the source. Never edit `<slug>.generated.tsx` to make a remote change or hand-edit ledger hashes. Unsupported nodes can survive in the sidecar even when missing from TSX.
 
 - For `remote-updated` or `not-pulled`, preview before pulling. For `local-modified`, distinguish node edits from generated-file drift. For `remote-missing`, preserve local files pending an explicit decision.
 - On `conflict` or HTTP 409, preserve both versions, compare in a separate working copy and reconcile the node edits on a fresh base. Never force a pull as automatic conflict recovery.
+- If an atomic pull was interrupted, keep `.opt-project-pull/` and confirm no `opt` command is running. Preview `opt project pull --recover --dry-run --json`, which works offline, and run it without `--dry-run` only after approval. Never delete the directory or its backups on your own.
 - On 401 verify origin and token setup without exposing values. For 402 `plan_recheck_required` the owner can reopen Creative to refresh eligibility. `plan_upgrade_required` requires a plan with CLI sync.
 
 ## Verify

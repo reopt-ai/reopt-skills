@@ -47,7 +47,7 @@ Use the installed package's `dist/agent-rules.md` when present, otherwise this s
 
 4. **2.0 upgrade gate** — move runtime Zod schema values (`patchOpSchema`, `patchOpsArraySchema`, `createEditorOperationSchema`, catalog schema builders) from `@reopt-ai/opt-editor/server` to `/schemas`; type-only imports may stay on `/server`. `/ai-sdk` is a `"use client"` bundle for client hooks only — route handlers import `createEditorHandler` / `createEditorTools` / `defineCatalog` from `/server` (the 2.0.0 recipes that import them from `/ai-sdk` were wrong; 2.1.0 docs fix them). Before loading persisted V1 JSON, migrate `props` → `attrs` and rich-text `attrs.text` → canonical `content`, with a backup and a data-level dry run. The README's `bun packages/opt-editor/scripts/migrate-spec-v1-to-v2.ts` is a maintainer script run from a checkout of the source repo and is not shipped in the npm tarball; do not invoke it as a consumer command.
 
-5. **2.1 → 2.2** — check selection styling and list markers under host resets. Use at least 2.1.2 when parsing Markdown with empty list items, which could hang earlier builds. Verify heading styles and explicit dark/light themes on 2.2 before keeping local CSS workarounds.
+5. **2.1 → 2.2** — check selection styling and list markers under host resets. Use at least 2.1.2 when parsing Markdown with empty list items, which could hang earlier builds, and 2.3.1 for editors with a slash menu, where pressing Escape deleted the text after a `/`. Verify heading styles and explicit dark/light themes on 2.2 before keeping local CSS workarounds.
 
 ## Route to module docs
 
