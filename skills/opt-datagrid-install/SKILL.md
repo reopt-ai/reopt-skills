@@ -22,7 +22,7 @@ Read `node_modules/@reopt-ai/opt-datagrid/dist/docs/` before writing code.
 /opt-datagrid-install verify           # Verify existing installation
 /opt-datagrid-install --upgrade        # Explicit upgrade
 /opt-datagrid-install --check          # Analyze only
-/opt-datagrid-install --target=2.0.0   # Pin a specific version
+/opt-datagrid-install --target=2.2.0   # Pin a specific version
 /opt-datagrid-install migrate          # Convert existing grid usage
 /opt-datagrid-install migrate <file>   # Convert a single file
 /opt-datagrid-install migrate --dry-run
@@ -53,8 +53,9 @@ Use the installed package's `dist/agent-rules.md` when present, otherwise this s
 10. **AI tables (1.9+)** — use `/json-render` on the server and `/stream` on the client. For the full pair install `@json-render/core`, `@json-render/directives` and `@json-render/yaml` at exactly `0.21.4`, plus `yaml ^2.8.2` and `zod ^4.3.6`. Ordinary grids and invalidation-only `/ai-stream` need none of them.
     - Preserve newline-only chunks through the transport. The recipe calls out BrandApp SDK versions before 4.7.0-rc.10. Limit prompt samples to authorized fields, keep model edits to existing values reviewable and preserve human edits on conflict.
 11. **Row IDs (required from 2.0)** — pass `getRowId` to every `DataGrid`, including read-only grids, grids inside `renderRowExpansion` and opt-shell's `ShellDataGridAdapter`. Without it 2.0 fails type checking and throws at runtime. Return a unique ID stored on the row that never changes, such as `getRowId={(row) => String(row.id)}`. Pass the same function to `useDataGridRemoteDataSource`.
-    - Never use the row index, including as a fallback (`row.id ?? index`), a field that can be edited in the grid, or an ID generated in `getRowId` or during render. Only `makePlaceholderRow` may build IDs from the index, such as `loading-${rowIndex}`, because unloaded rows have no ID yet.
+    - Never use the row index, including as a fallback (`row.id ?? index`), a field that can be edited in the grid, an ID numbered while mapping the rows (``id: `row-${i}` ``), or an ID generated in `getRowId` or during render. Only `makePlaceholderRow` may build IDs from the index, such as `loading-${rowIndex}`, because unloaded rows have no ID yet.
     - For rows without an ID, create a key once when they enter state and keep it through edits. With server rendering, create it on the server and send it with the rows. For new rows that get a server ID later, return a separate `key` that never changes and update only `id`. For combined IDs use `(row) => JSON.stringify([row.orderId, row.lineNumber])`.
+    - From 2.1 the cursor, range and selected rows follow these IDs when rows move, and selection callbacks also fire then. Remove app code that corrects the indices itself. Selected rows that leave the page or filter are deselected, so store row IDs in the app to keep them.
 
 ## Route to module docs
 
@@ -64,23 +65,22 @@ Use the installed package's `dist/agent-rules.md` when present, otherwise this s
 | Getting started / install / upgrade | `dist/docs/01-getting-started.md` |
 | Props, columns, editors, hooks and types | `dist/docs/02-api/` and `dist/index.d.ts`. Some recent props appear only in the declarations and changelog. |
 | Toolbar chrome (`@reopt-ai/opt-datagrid/toolbar`) | `dist/docs/index.md` → "Toolbar" (`dist/docs/02-api/04-hooks.md` does not cover it) |
-| Column patterns | `dist/docs/02-api/02-columns.md` |
+| Column patterns, checkbox cells changed by one click or Space (`toggleOnClick`, 2.2+) | `dist/docs/02-api/02-columns.md`, `dist/docs/02-api/03-editors.md` |
 | Recipes (basic / editable / remote-data) | `dist/docs/03-recipes/` |
 | Migration from glide-data-grid, or from 1.x to 2.0 | `dist/docs/04-migration/01-from-glide-data-grid.md`, `dist/docs/04-migration/02-v1-to-v2.md` (2.0+) |
-| Troubleshooting, including missing `getRowId` | `dist/docs/05-troubleshooting.md` |
-| Large-grid performance / value caching (`valueCache`, `valueCacheStrategy`) | `dist/docs/06-performance.md`; `valueCacheMaxRows` is only in `dist/docs/02-api/01-props.md` |
+| Troubleshooting, including missing `getRowId` and selection changes (2.1+) | `dist/docs/05-troubleshooting.md` |
+| Large-grid performance / value caching (`valueCache`, `valueCacheStrategy`), future row-source design | `dist/docs/06-performance.md`; `valueCacheMaxRows` is only in `dist/docs/02-api/01-props.md`. Design boundary: `dist/docs/07-design-columnar-source.md` |
 | Row evaluation (1.7+) | `dist/docs/03-recipes/13-evaluation-quickstart.md` → `dist/docs/02-api/06-evaluation.md` |
 | Expandable split rows, nested editing and IME input (1.8+) | `dist/docs/03-recipes/16-row-split.md`, `CHANGELOG.md` § [1.8.0] |
 | Streamed invalidations vs model-written tables | `README.md` § AI stream invalidations for `/ai-stream`. For generated tables use `dist/docs/03-recipes/17-ai-stream.md` (1.9+). |
 | Read-only focus, marker labels and filters (1.10.x), column grow, row lines and header menus (1.11+) | `CHANGELOG.md` §§ [1.10.0]–[1.11.0], `dist/docs/02-api/02-columns.md` and `README.md` §§ Toolbar, Advanced hooks |
 | Embedded list look (`DataGridTheme` `frameBorderColor` / `columnBorderColor` / `borderRadius` / `boxShadow`; 1.7+) | `README.md` § "Embedded list appearance" — not in `dist/docs/` |
-| Future row-source / columnar-source design boundary | `dist/docs/07-design-columnar-source.md` |
 | Theme integration (opt-ui tokens) | `@reopt-ai/opt-ui/dist/docs/04-theming.md` |
 
 ## Mode selection
 
 - For install, verify peer compatibility, theme and imports before generating a requested example.
-- For upgrade, scan breaking changes first. Before 2.0, list every grid and adapter without `getRowId` and every ID built from an index. Type checking finds only the missing ones, and JavaScript files need a search. Apply deprecated cleanup only on request.
+- For upgrade, scan breaking changes first. Before 2.0, list every grid and adapter without `getRowId` and every ID built from an index, including in data code that maps rows. Type checking and the development check miss numbered IDs, and JavaScript files need a search. Apply deprecated cleanup only on request.
 - For migration, compare source behavior file by file, including row IDs and selection. Carry over the source's row ID logic, but adapt its signature: AG Grid's `getRowId` receives `{ data }`, and react-data-grid calls it `rowKeyGetter`. Verify mode only reports findings.
 
 ## Safety

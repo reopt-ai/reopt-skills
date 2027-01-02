@@ -8,7 +8,7 @@ The **Target** column lists the single primary package (matches the skill's
 `target` / `targetMinVersion` frontmatter, which `pnpm validate` cross-checks).
 Per-version detail lives in each package's docs; this table stays terse.
 
-## Current state — 2027-01-01
+## Current state — 2027-01-02
 
 These are public npm targets. The enterprise kit itself is a source template.
 Minimum versions describe the baseline workflow. Check version gates in each
@@ -21,9 +21,8 @@ availability. The checks below used local clients, mock transports and package
 tools. No live login, production connector session, customer writes, ingestion,
 erasure, deployment or full browser end-to-end suite was run.
 
-On 2027-01-01 only opt-datagrid 2.0.0, opt-shell 2.5.0, opt-deck 1.3.0 and the
-peers they need (opt-editor 2.3.0, opt-calendar 1.1.0, opt-charts 1.11.1,
-opt-palette 1.3.0) were reviewed again, from the npm packages. The other
+On 2027-01-02 the design packages were reviewed again from the npm packages,
+against `reopt-design` `d7f9c04c`. The CLI, Brandapp, workspace and Data
 packages keep their December versions. `pnpm check:drift` lists the newer
 releases that still need review.
 
@@ -101,46 +100,49 @@ installed capabilities with `reopt-data tools --json`.
 
 | Skill | Target | Min version | Last verified |
 |---|---|---|---|
-| `opt-ui-install` | `@reopt-ai/opt-ui` | **3.0.0** | 2026-12-24 · 4.1.0, 4.x migration and CLI 1.4.4 |
-| `opt-datagrid-install` | `@reopt-ai/opt-datagrid` | **1.7.0** | 2027-01-01 · 2.0.0 required `getRowId` in types and server rendering, 1.x migration docs |
-| `opt-editor-install` | `@reopt-ai/opt-editor` | **2.1.0** | 2027-01-01 · 2.3.0 changelog, entries and install. Server catalog round-trip last run on 2.2.0 |
-| `opt-chat-install` | `@reopt-ai/opt-chat` | **2.0.0** | 2026-12-24 · 2.3.0, session, mention and message contracts |
-| `opt-shell-install` | `@reopt-ai/opt-shell` | **2.0.0** | 2027-01-01 · 2.5.0 adapter peers, grid adapter types and single UI install |
-| `opt-deck-install` | `@reopt-ai/opt-deck` | **1.0.0** | 2027-01-01 · 1.3.0 changelog, peers and install. Assets, validation and rendering last run on 1.1.0 |
-| `opt-workflow-install` | `@reopt-ai/opt-workflow` | **0.1.4** | 2026-12-24 · 0.1.4 host, mock and type imports |
-| `opt-filemanager-install` | `@reopt-ai/opt-filemanager` | **0.3.0** | 2026-12-24 · 0.3.0 connector, paging and upload lifecycle across jsdom remounts |
-| `opt-design-review` | `@reopt-ai/opt-ui` | **3.0.0** | 2026-12-25 · 4.1.0, shell 2.3.1 and optional peers |
-| `opt-calendar-install` | `@reopt-ai/opt-calendar` | **1.0.1** | 2027-01-01 · 1.1.0 changelog, entries and install |
-| `opt-charts-install` | `@reopt-ai/opt-charts` | **1.11.0** | 2027-01-01 · 1.11.1 changelog, entries and install |
-| `opt-project-sync` | `@reopt-ai/opt-cli` | **1.4.4** | 2026-12-25 · 1.4.4 project commands and file contracts |
+| `opt-ui-install` | `@reopt-ai/opt-ui` | **3.0.0** | 2027-01-02 · 4.3.0 changelog, peers, `sources/*.css` build and CLI 1.5.0. 4.x migration last reviewed on 4.1.0 |
+| `opt-datagrid-install` | `@reopt-ai/opt-datagrid` | **1.7.0** | 2027-01-02 · 2.2.0 changelog, docs, `getRowId` and `toggleOnClick` types. Server rendering last run on 2.0.0 |
+| `opt-editor-install` | `@reopt-ai/opt-editor` | **2.1.0** | 2027-01-02 · 2.3.1 changelog and install. Server catalog round-trip last run on 2.2.0 |
+| `opt-chat-install` | `@reopt-ai/opt-chat` | **2.0.0** | 2027-01-02 · 2.5.0 changelog, README, CSS entries and new component types. Session and mention contracts last checked on 2.3.0 |
+| `opt-shell-install` | `@reopt-ai/opt-shell` | **2.0.0** | 2027-01-02 · 2.5.1 README, adapter peers and single UI install |
+| `opt-deck-install` | `@reopt-ai/opt-deck` | **1.0.0** | 2027-01-02 · 1.3.0 unchanged, pptx 1.0.1 changelog and peer. Assets, validation and rendering last run on 1.1.0 |
+| `opt-workflow-install` | `@reopt-ai/opt-workflow` | **0.1.4** | 2027-01-02 · 0.1.5 changelog, UI dependency and save hook import. Host and mock last run on 0.1.4 |
+| `opt-filemanager-install` | `@reopt-ai/opt-filemanager` | **0.3.0** | 2027-01-02 · 0.3.1 changelog, type filter prefix and install. Upload lifecycle last run on 0.3.0 |
+| `opt-design-review` | `@reopt-ai/opt-ui` | **3.0.0** | 2027-01-02 · 4.3.0, shell 2.5.1 and optional peers |
+| `opt-calendar-install` | `@reopt-ai/opt-calendar` | **1.0.1** | 2027-01-02 · 1.2.0 changelog, toolbar and provider types, install |
+| `opt-charts-install` | `@reopt-ai/opt-charts` | **1.11.0** | 2027-01-02 · 1.12.0 changelog, entries and install |
+| `opt-project-sync` | `@reopt-ai/opt-cli` | **1.4.4** | 2027-01-02 · 1.5.0 README, command help and relinking. No pull or push was run |
 
-- Read `dist/docs/index.md` for UI, datagrid and editor. The UI 4.1 migration
-  registry stops at 3.0. Read the 4.0 changelog for breaking changes.
+- Read `dist/docs/index.md` for UI, datagrid and editor. The UI 4.3 migration
+  registry stops at 3.0. Read the 4.0 and 4.2 changelogs for breaking changes.
   Deck ships `docs/agent-authoring.md` and `docs/opt-charts-coverage.md`.
   Shell includes `shell-llms.txt`. Use installed READMEs, changelogs and
   exported declarations for the other design packages.
-- Shell 2.5.0 pulls UI `^4.2.0` and requires palette `^1.3.0`. Its optional
+- Shell 2.5.x pulls UI `^4.2.0` and requires palette `^1.3.0`. Its optional
   grid, editor and calendar peers are `^1.12.0 || ^2.0.0`, `^2.3.0` and
   `^1.1.0`. An isolated install with grid 2.0.0 and deck 1.3.0 resolved one
   UI and one grid copy. Shell 2.4.0 beside grid 2.0.0 fails with `ERESOLVE`.
-  Shell 2.3.1 pulls UI `^3.2.0`. Workflow 0.1.4 pulls UI `^4.0.0`.
+  Shell 2.3.1 pulls UI `^3.2.0`. Workflow 0.1.4 pulls UI `^4.0.0`, 0.1.5 `^4.2.0`.
+  An isolated install of all reviewed design releases except deck resolved one
+  UI, grid, charts and primitives copy.
 - Grid 2.0.0 without `getRowId` fails type checking in both `DataGrid` and
   `ShellDataGridAdapter`, and throws when rendered.
-- The reviewed grid, shell, deck, editor, calendar and charts releases ship
+- UI 4.3 `sources/button.css` in place of the `dist` scan cut a one-button
+  Tailwind build from 320 kB to 125 kB, unminified.
+- Every reviewed design release with a skill, except deck, ships
   `dist/agent-rules.md`. Use the bundled fallbacks for every supported
   release that lacks this file. Data CLI project
   settings use a separate `dist/project-config-agent-rules.md` when present.
 
 ### Design CLI (used by the UI skills)
 
-`@reopt-ai/opt-cli` 1.4.4 (bin `opt`, Node 22.12+) bundles 32 Blocks for
-UI `^4.0.0` and a 4.0 component snapshot. Its optional shell peer still
-requests `^1.0.0`. A local install beside shell 2.3.1 reproduced npm
-`ERESOLVE`. Version 1.5.0 accepts shell 1.x and 2.x but is not reviewed
-beyond its manifest. Run isolated Block and catalog commands through npx. Harness
+`@reopt-ai/opt-cli` 1.5.0 (bin `opt`, Node 22.12+) bundles 32 Blocks for
+UI `^4.2.0` and a 4.2 component snapshot. Its optional shell peer accepts
+1.x and 2.x. Version 1.4.4 requests only `^1.0.0`, and a local install beside
+shell 2.5.1 fails with npm `ERESOLVE`. Run isolated Block and catalog commands through npx. Harness
 commands need a compatible shell. Match the bundled snapshot to the app
-(1.4.3 for UI 3.3, 1.4.0 for 3.0). A registry request returned 503 during
-this check and fell back to the bundled list. Use `OPT_REGISTRY_OFFLINE=1`
+(1.4.4 for UI 4.0 and 4.1, 1.4.3 for 3.3, 1.4.0 for 3.0). A registry request
+returned 503 in December and fell back to the bundled list. Use `OPT_REGISTRY_OFFLINE=1`
 for reproducible bundled results. Run `opt block doctor` for Blocks.
 
 ### Companion packages and version notes
@@ -148,13 +150,13 @@ for reproducible bundled results. Run `opt block doctor` for Blocks.
 | Package | Public version | Routing and status |
 |---|---|---|
 | `@reopt-ai/studio-catalog` | 4.2.2 | The workspace carries 4.3.0. Check live plan eligibility before depending on local changes. |
-| `@reopt-ai/opt-ui-primitives` | 2.0.1 | 2.0 adds Tabs and Disclosure root elements and changes dialog behavior. 2.0.1 fixes Combobox key handling. |
+| `@reopt-ai/opt-ui-primitives` | 2.2.0 | 2.0 adds Tabs and Disclosure root elements and changes dialog behavior. 2.1 adds three required `FormStoreInstance` methods. |
 | `@reopt-ai/opt-palette` | 1.3.0 | Required by shell, includes chart palette. Changes some colors generated from a seed. |
-| `@reopt-ai/opt-devtool` | 1.0.2 | Depends on UI ^3.2.0. Shell is optional at runtime. |
-| `@reopt-ai/opt-charts` | 1.11.1 | Series config and tooltip name keys. See README and changelog. |
+| `@reopt-ai/opt-devtool` | 1.1.0 | Depends on UI ^4.2.0 (1.0.2 on ^3.2.0). Shell is optional at runtime. |
+| `@reopt-ai/opt-charts` | 1.12.0 | Series config and tooltip name keys. See README and changelog. |
 | `@reopt-ai/opt-meta` | 0.2.0 | Subpath import metadata and shared design catalog types. |
-| `@reopt-ai/opt-deck-pptx` | 1.0.0 | Optional PowerPoint adapter for opt-deck. |
-| `@reopt-ai/opt-calendar` | 1.1.0 | AI handler forwards output-token caps. AI peer >=7. |
+| `@reopt-ai/opt-deck-pptx` | 1.0.1 | Optional PowerPoint adapter for opt-deck 1.2+. |
+| `@reopt-ai/opt-calendar` | 1.2.0 | AI handler forwards output-token caps. AI peer >=7. |
 | `@reopt-ai/data-cli` | 0.2.0 | Node 22+. Catalogue v2 and definitions, no model commands. Check optional platform peers and Blob dependency for direct source-map upload. |
 | `@reopt-ai/data-contract` | 0.19.0 | Measurement models, report migration, exclusions and deletion contracts. |
 | `@reopt-ai/data-sdk-server` | 0.12.0 | Node forwarding and erasure, Next.js integration. |

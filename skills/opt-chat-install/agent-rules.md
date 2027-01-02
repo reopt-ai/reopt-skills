@@ -16,6 +16,7 @@
 - `@reopt-ai/*` installs from public npm — never add a GitHub Packages scope or token. Remove only the exact legacy project-level `@reopt-ai:registry=https://npm.pkg.github.com` entry; preserve unrelated registry/auth settings and ask before changing user/global npm config.
 - Node 22+ (opt-chat 2.0; 1.1.x ran on 20) and React 19+ required.
 - Import `@reopt-ai/opt-chat/styles.css` whenever `CodeBlock`, `ToolInput` or `ToolOutput` can render — opt-ui's global CSS has no `.shiki` dual-theme rules and covers only the shared keyframes. opt-chat needs **no** Tailwind config (it ships no Tailwind peer).
+- Import `@reopt-ai/opt-chat/katex.css` when answers can contain `$$` formulas; without it each formula shows twice. Remove any KaTeX stylesheet the app added itself.
 - Import the JSXPreview family only from `@reopt-ai/opt-chat/jsx-preview` and Canvas / Node only from `/flow`, never from the root.
 - For Eve sessions use `@reopt-ai/opt-chat/eve` from 2.1 with the optional `eve` peer. Keep the original Eve message parts.
 - Type confirmation state as `ConfirmationState` (or `ConfirmationProps["state"]`); `ToolState` no longer exists in 2.0, and `ToolPartState` covers only two of its seven members.

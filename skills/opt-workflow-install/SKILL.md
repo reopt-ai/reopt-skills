@@ -29,10 +29,10 @@ For installation or upgrade, use the package's `dist/agent-rules.md` when presen
 ## Host setup
 
 1. Use public npm. When a legacy project override routes this scope through GitHub Packages, remove only `@reopt-ai:registry=https://npm.pkg.github.com`. Preserve other settings and ask before user or global config changes.
-2. Install `@reopt-ai/opt-workflow` with Node 20+, React and React DOM 19 and Zod `^4.3.6`. Check the lockfile even on patch upgrades. Version 0.1.4 moved its direct opt-ui dependency from `^3.3.0` to `^4.0.0`. A 3.x app or opt-shell 2.3.1 can bring in both majors. Avoid incompatible overrides.
+2. Install `@reopt-ai/opt-workflow` with Node 20+, React and React DOM 19 and Zod `^4.3.6`. Check the lockfile even on patch upgrades. Version 0.1.4 moved its direct opt-ui dependency from `^3.3.0` to `^4.0.0`, and 0.1.5 to `^4.2.0`. A 3.x app or opt-shell 2.3.1 can bring in both majors. Avoid incompatible overrides.
 3. Use a client boundary with a parent of explicit height. Import `@reopt-ai/opt-workflow/styles.css` once. For a shadcn host, optionally import `@reopt-ai/opt-workflow/shadcn-bridge.css` after it. Cover portaled layers in theme checks. No host Tailwind setup is required.
 4. Pick the host by scope. Use `/mock` for an in-memory demo. For production, wire only supported capabilities. The host owns authorization, saved documents, execution and history. Return save success only after persistence and connect dirty state to the app's navigation guard.
-5. For live runs, reserve the run ID with `runner.start()`, then open the event stream. Emit `connected` only when subscription is active so the editor can call `runner.run()` without losing early events. Honor `startIndex` when resuming. Keep side effects out of setup checks.
+5. For live runs, reserve the run ID with `runner.start()`, then open the event stream. Emit `connected` only when subscription is active so the editor can call `runner.run()` without losing early events. Honor `startIndex` when resuming. From 0.1.5 the editor reopens the stream this way after a hidden page returns. Send both `runId` and `workflowId` in events, and pass `workflowId` to a directly used `useWorkflowSave`. Keep side effects out of setup checks.
 6. Keep custom node contracts and the extension hook stable. Scope AI preview to one bridge per editor and preserve the review step before applying changes.
 
 ## Read by task
@@ -47,6 +47,7 @@ Follow the installed `README.md` in this order when its Korean headings are unfa
 | Server validation, preflight and test execution | `dist/core.d.ts`, `dist/simulate.d.ts` |
 | Keyboard, portal styles, AI preview and language | README sections after node setup, `shadcn-bridge.css` export |
 | Earlier Switch, condition, import and focus fixes | `CHANGELOG.md` §§ [0.1.1]–[0.1.4] |
+| Resumed monitoring and document-bound saves (0.1.5+) | `CHANGELOG.md` § [0.1.5] |
 
 ## Verify
 

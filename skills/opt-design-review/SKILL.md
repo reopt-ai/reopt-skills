@@ -16,7 +16,7 @@ For implementation requests, use the matching package installer only for the req
 
 1. Resolve actual versions per workspace from the lockfile and installed package manifests. Trace the app entry points, provider tree, CSS build inputs and imported subpaths. Check `exports`, engines, required and optional peers. Read the installed declarations when generated docs lag.
 2. Use opt-ui 3.0+ as the reference for UI-specific checks. Skip those checks for standalone packages without opt-ui. A transitive dependency alone does not establish a requirement for host opt-ui setup.
-3. Separate unsupported peer ranges from possible runtime effects. For example, opt-shell 2.3.1 pulls UI 3.x while opt-shell 2.4+ and opt-workflow 0.1.4 pull UI 4.x. Check provider identity, overlay behavior and CSS scanning before calling coexistence a defect. Do not suggest a forced major override.
+3. Separate unsupported peer ranges from possible runtime effects. For example, opt-shell 2.3.1 pulls UI 3.x while opt-shell 2.4+ and opt-workflow 0.1.4+ pull UI 4.x. Check provider identity, overlay behavior and CSS scanning before calling coexistence a defect. Do not suggest a forced major override.
 
 ## Inspect the relevant paths
 
@@ -24,12 +24,12 @@ Paths are relative to each installed package. Skip unrelated rows. Use the insta
 
 | Package | Evidence and checks |
 |---|---|
-| opt-ui | `dist/docs/index.md`, `dist/docs/01-getting-started.md`, `dist/docs/04-theming.md`. Inspect Tailwind v4 source coverage, import order, root OptThemeProvider and app.css policies. For 4.x read the changelog for Resizable state, tab and disclosure wrappers, renamed data types and changes to keyboard and ARIA behavior. |
+| opt-ui | `dist/docs/index.md`, `dist/docs/01-getting-started.md`, `dist/docs/04-theming.md`. Inspect Tailwind v4 source coverage (from 4.3 either the `dist` scan or `sources/*.css` for every component used, not both), import order, root OptThemeProvider and app.css policies. For 4.x read the changelog for Resizable state, tab and disclosure wrappers, renamed data types and changes to keyboard and ARIA behavior. |
 | opt-shell | `shell-llms.txt`, `README.md`, adapter declarations and manifest. Check palette, adapter subpath peers, route links, responsive nav and interactions with global shortcuts. With sorted tables, trace selected records through each bulk action. |
 | opt-cli | `README.md` §§ Harness Contracts and Block Registry. Compare vendored imports to the host version. A CLI catalog describes its own snapshot. A missing audit peer is a verification gap. |
-| opt-datagrid | `dist/docs/02-api/01-props.md` and applicable `dist/docs/03-recipes/`. Check that every grid passes `getRowId` (required from 2.0) with a unique ID stored on the row (no index, editable field or ID generated during render), virtualized drafts, server-only evaluators, stream conflicts and undo. Distinguish invalidation from model-generated data. |
+| opt-datagrid | `dist/docs/02-api/01-props.md` and applicable `dist/docs/03-recipes/`. Check that every grid passes `getRowId` (required from 2.0) with a unique ID stored on the row (no index, number added while mapping rows, editable field or ID generated during render), virtualized drafts, server-only evaluators, stream conflicts and undo. Distinguish invalidation from model-generated data. |
 | opt-editor | `README.md` § Input Contract, `dist/docs/02-api/05-serialization.md` and `dist/server.d.ts`. Inspect persisted schema migrations and keep client catalogs out of server handlers. |
-| opt-chat | `README.md` §§ Styles, Optional peers and References. Check code-block CSS, IME and draft recovery, tool approval and server authorization of referenced documents. |
+| opt-chat | `README.md` §§ Styles, Optional peers and References. Check code-block CSS, `katex.css` where formulas can appear (2.5+), IME and draft recovery, tool approval and server authorization of referenced documents. |
 | opt-calendar | `README.md` §§ Booking selector and Production readiness checklist. Check timezone handling, booking access, AI review and remote save behavior. |
 | opt-charts | `README.md` §§ Install, Exports and Toggle series with an accessible legend. Check theme variables, dimensions, keyboard access, accessible names and missing data. |
 | opt-filemanager | `README.md` §§ Connectors and Uploads that outlive the page. Check backend authorization, pagination, signed URLs and upload isolation between accounts. |

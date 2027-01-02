@@ -25,14 +25,14 @@ Read the package's `dist/agent-rules.md` when available, otherwise this skill's 
 ## Choose the integration
 
 1. Use public npm and the host package manager. Remove only an obsolete project `@reopt-ai:registry=https://npm.pkg.github.com` override. Preserve other settings and ask before user or global changes.
-2. Install `@reopt-ai/opt-charts` on Node 20+ with React / React DOM 19. Recharts is already a runtime dependency. Use direct package imports for new chart code. Preserve working opt-ui compatibility re-exports unless migration was requested.
+2. Install `@reopt-ai/opt-charts` on Node 20+ with React / React DOM 19. Recharts is already a runtime dependency. Use direct package imports for new chart code. Preserve working opt-ui compatibility re-exports unless migration was requested. From 1.12 only the imported charts are bundled.
 3. For React charts put interactive components on the client. Include the actual opt-charts distribution directory in Tailwind scanning, relative to the stylesheet, and provide the opt-ui theme variables. For Tailwind v4 this uses `@source`. There is no opt-charts `styles.css` export. Reuse the host theme and check the container's measured size before changing chart props.
 4. For server time calculations import `@reopt-ai/opt-charts/time`. Align the requested timezone and bucket boundaries with the client. Keep calendar heatmap inputs date-only.
 5. For deck integrations, check opt-deck's optional peer range. Register the adapter from `@reopt-ai/opt-deck/opt-charts` with the editor and follow the deck asset and CSS setup. Its preview styles are scoped. Do not add a host-wide Tailwind configuration just for this adapter.
 
 ## Installed documentation
 
-Use the resolved opt-charts package. The visuals page in opt-ui 4.1 is empty.
+Use the resolved opt-charts package. The visuals page in opt-ui 4.x is empty.
 
 | Task | Read |
 |---|---|

@@ -98,6 +98,8 @@ export function compatibility(skills, records) {
     for (const [, pkg, subpath] of (text + "\n" + (rules ?? "")).matchAll(
       /\x60@reopt-ai\/([\w-]+)\/([\w/-]+(?:\.css)?)\x60/g,
     )) {
+      // Tailwind's @source takes this directory. It is not an import.
+      if (subpath === "dist") continue;
       if (!imports.has(pkg)) imports.set(pkg, new Set());
       imports.get(pkg).add("./" + subpath);
       if (!pins[pkg]) issues.push("Untracked consumer package " + pkg);
@@ -127,21 +129,13 @@ export function compatibility(skills, records) {
       if (!peer.startsWith("@reopt-ai/")) continue;
       const dep = peer.split("/")[1];
       const candidate = dep === "brandapp-sdk" ? pins[dep].next : selected(dep)?.pkg.version;
-      // This bin is run in isolation because its optional shell peer targets v1.
-      if (
-        name === "opt-cli" &&
-        dep === "opt-shell" &&
-        range === "^1.0.0" &&
-        pkg.peerDependenciesMeta?.[peer]?.optional
-      )
-        continue;
       if (!candidate || !semver.satisfies(candidate, range))
         issues.push(name + " needs " + peer + " " + range + ", reviewed " + candidate);
     }
   }
   const expected = [
     ["opt-shell", "opt-ui", "^4.2.0", "4.2.0"],
-    ["opt-workflow", "opt-ui", "^4.0.0", pins["opt-ui"].latest],
+    ["opt-workflow", "opt-ui", "^4.2.0", pins["opt-ui"].latest],
     ["data-sdk-client", "data-contract", "0.17.0"],
     ["data-cli", "data-contract", "0.17.0"],
     ["data-sdk-server", "data-contract", "0.19.0"],

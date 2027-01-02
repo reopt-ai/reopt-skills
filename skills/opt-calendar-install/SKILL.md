@@ -41,6 +41,7 @@ Read the files inside the resolved `@reopt-ai/opt-calendar` package.
 | CalendarSpec, recurrence, timezone and remote source contracts | `dist/index.d.ts`, `dist/server.d.ts` |
 | Streaming patches and output token limits | `dist/ai-sdk.d.ts`, `dist/server.d.ts`, `CHANGELOG.md` § [1.0.1] |
 | Remote status, compact months, the view select and new message keys (1.1+) | `CHANGELOG.md` § [1.1.0] |
+| Read-only event dialogs named after the event, provider `locale`, the `close` label (1.2+) | `CHANGELOG.md` § [1.2.0] |
 
 ## Verify
 

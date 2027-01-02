@@ -63,14 +63,14 @@ For installation or upgrade, use the package's `dist/agent-rules.md` when presen
   when sharing is unavailable. Keep signed URLs out of logs, permanent links and router state.
 - By default, leaving the manager aborts its transfers. For cross-page uploads in 0.3.0+, call
   `createFileManagerUploads` in a persistent client layout above the changing routes with the manager's connector.
-  Configure concurrency on that store. Hide the inner queue when rendering a standalone queue.
+  Configure concurrency on that store. Hide the inner queue when rendering a standalone queue, and set a width on its parent if 16rem is too narrow (0.3.1+).
   Dispose the store when its owner ends or the user or backend changes. A full reload ends transfers.
 - Propagate abort signals and real progress when available. A final progress value of 1 can still
   mean server verification. Wait for the upload result before reporting success.
 
 ## Installed references
 
-Read the files under `node_modules/@reopt-ai/opt-filemanager/`. Version 0.3.0 ships no docs tree.
+Read the files under `node_modules/@reopt-ai/opt-filemanager/`. The package ships no docs tree.
 
 | Task | Read |
 |---|---|

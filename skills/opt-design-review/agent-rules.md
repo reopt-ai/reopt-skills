@@ -19,6 +19,7 @@
 - Never import from `packages/opt-ui/src/...` in consumer code — monorepo-internal paths.
 - `<OptThemeProvider>` must wrap the app root, not individual routes.
 - Tailwind CSS v4 only (`@import "@reopt-ai/opt-ui/tailwind.css"`, after `@import "tailwindcss"`); v3 stylesheets are not supported.
+- Point `@source` at `@reopt-ai/opt-ui/dist`, or import `@reopt-ai/opt-ui/sources/<component>.css` for each component the app uses. Do not do both. With `sources`, add the file whenever a new component is used.
 - Import `@reopt-ai/opt-ui/app.css` when app-frame behavior or opt-shell document policies (motion, text scale, shortcut hints) are used.
 - `@reopt-ai/*` installs from public npm — never add a GitHub Packages scope or token. Remove only the exact legacy project-level `@reopt-ai:registry=https://npm.pkg.github.com` entry; preserve unrelated registry/auth settings and ask before changing user/global npm config.
 - Node 20+ and React 19+ required for opt-ui; opt-cli 1.3.4+ needs Node 22.12+. Older runtimes are outside the published package contract.

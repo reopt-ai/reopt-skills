@@ -68,12 +68,12 @@ opt-shell ships **no** `dist/docs/`. Route to `shell-llms.txt` (agent guide) and
 | Task signal | Read |
 |---|---|
 | Recipe decision tree, slot rules, policy | `shell-llms.txt` |
-| Component / prop API, exports (`.`, `./core`, `./meta`, `./datagrid`, `./editor`, `./calendar`) | `README.md` §§ "Module map", "Which component do I need?", "Hooks" — its "Entry points" list still shows three entries; trust the installed `package.json` |
+| Component / prop API, exports (`.`, `./core`, `./meta`, `./datagrid`, `./editor`, `./calendar`) | `README.md` §§ "Module map", "Which component do I need?", "Hooks" — before 2.5.1 its "Entry points" list omits the adapter entries, so trust the installed `package.json` |
 | Slot rules, z-index, theme wiring | `README.md` §§ "Slot contract", "z-index scale", "Theme configuration" |
 | Console top bar, shortcut help, read-only and sortable lists, grid height (2.1+) | `CHANGELOG.md` §§ [2.1.0] and [2.2.0], `dist/datagrid.d.ts` |
 | Router link slot and selected rows (2.2+) | `README.md` § Getting Started, `CHANGELOG.md` § [2.2.0] |
 | Secondary nav, icon rail, route links vs in-page tabs, right side panel (2.3+) | `CHANGELOG.md` § [2.3.0], `dist/index.d.ts` and `/meta` examples from 2.3.1 |
-| Authoring audit / scoring | `@reopt-ai/opt-cli/audit` and opt-cli `README.md` § Harness Contracts. opt-cli needs Node 22.12+. Version 1.5.0 accepts opt-shell 1.x and 2.x. 1.4.4 peers on `^1.0.0`, so local npm installs beside 2.x fail with ERESOLVE. A standalone npx invocation can also lack the shell peer. Report that limitation if the audit cannot run. |
+| Authoring audit / scoring | `@reopt-ai/opt-cli/audit` and opt-cli `README.md` § Harness Contracts. opt-cli needs Node 22.12+. Version 1.5.0 accepts opt-shell 1.x and 2.x. 1.4.4 peers on `^1.0.0`, so local npm installs beside 2.x fail with ERESOLVE. A standalone npx invocation can also lack the shell peer. Report that limitation if the audit cannot run. `opt harness doctor` flags a CLI ↔ runtime version mismatch whenever the two numbers differ. They are versioned separately, so do not change either to match. |
 | Breaking changes per version | `CHANGELOG.md` |
 
 For init, add the manifest, policy config and first workspace recipe. For upgrade, inspect the existing manifest, lockfile and adapter imports first. Keep the app's recipe and persisted preferences intact.
